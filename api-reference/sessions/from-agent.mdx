@@ -10,7 +10,11 @@ Create a session from an existing agent configuration.
 </ParamField>
 
 <ParamField query="version" type="string">
-  A specific pinned version number to use for the agent's configuration. If omitted, the agent's current active configuration is used.
+  A saved version to pin the session to, for example `v3`. The session stays on it. Not combinable with `environment`. Refused for public chatbot requests (`403 version_pin_not_public`).
+</ParamField>
+
+<ParamField query="environment" type="string">
+  The environment to run, for example `test`. Omit it, or pass `production`, for Live. Only works while the agent has **Test changes before they go live** switched on. Not combinable with `version`. See [Live and Test versions](/documentation/integration/test-environments).
 </ParamField>
 
 <CodeGroup>
@@ -49,12 +53,25 @@ const session = await response.json();
   "session_id": "session_def456",
   "config_hash": "a1b2c3d4e5f6",
   "agent_id": "550e8400-e29b-41d4-a716-446655440000",
-  "agent_name": "My Agent"
+  "agent_name": "My Agent",
+  "version": "v5",
+  "environment": "test"
 }
 ```
 
+`version` is the version the session runs. `environment` is the environment it runs, or `null` for Live.
+
+## Errors
+
+| Status | `error.type` | When |
+|--------|--------------|------|
+| 400 | `ambiguous_target` | Both `version` and `environment` were passed. |
+| 403 | `version_pin_not_public` | A public chatbot request passed `version`. |
+| 404 | `environment_not_found` | The agent has no environment with that name, or Test is switched off. |
+| 404 | `agent_error` | The agent has no version with that number. |
+
 <Note>
-This method creates a session using the current configuration of the specified agent. To use a specific pinned version instead, pass the `version` query parameter.
+Without `version` or `environment`, the session runs Live. Sessions follow their environment: after a save to Test or a Go live, an open session uses the new version from its next message. A session created with `version` stays on that version.
 </Note>
 
 <Note>

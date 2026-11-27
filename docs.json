@@ -32,6 +32,7 @@
               "documentation/integration/variables-in-rest-api",
               "documentation/integration/websocket-api",
               "documentation/integration/chatbot-integration",
+              "documentation/integration/test-environments",
               "documentation/integration/custom-tools",
               "documentation/integration/ip-addresses"
             ]
