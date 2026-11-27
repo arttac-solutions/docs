@@ -51,7 +51,7 @@ const session = await response.json();
 {
   "success": true,
   "session_id": "session_def456",
-  "config_hash": "a1b2c3d4e5f6",
+  "config_hash": "object:7fd58e56c1b04a2f9e3d8b6a5c4e2f1d0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d",
   "agent_id": "550e8400-e29b-41d4-a716-446655440000",
   "agent_name": "My Agent",
   "version": "v5",
@@ -66,7 +66,7 @@ const session = await response.json();
 | Status | `error.type` | When |
 |--------|--------------|------|
 | 400 | `ambiguous_target` | Both `version` and `environment` were passed. |
-| 403 | `version_pin_not_public` | A public chatbot request passed `version`. |
+| 403 | `version_pin_not_public` | A public chatbot request passed `version` (also when it passed `environment` as well). |
 | 404 | `environment_not_found` | The agent has no environment with that name, or Test is switched off. |
 | 404 | `agent_error` | The agent has no version with that number. |
 
