@@ -145,6 +145,7 @@ Core technical configuration for the chatbot widget:
 |----------|------|-------------|
 | `agentKey` | `string` | Your agent identifier (required) |
 | `connectionKey` | `string` | **Deprecated** — use `agentKey` instead. Only needed for legacy non-AMAS agents |
+| `agentEnvironment` | `string` | Chat with a named environment of the agent, for example `'test'`. Omit for Live. Use on test pages only; see [Live and Test versions](/documentation/integration/test-environments) |
 | `elementId` | `string` | ID of the container element (default: `artaios-chatbot-root`) |
 | `type` | `'floatingButton' \| 'inPlace' \| 'modal'` | Chat widget display type - see [Widget types](#widget-types) for visual examples (default: `floatingButton`) |
 | `userToken` | `string` | JWT token for user identification and session persistence (see [User identification](#user-identification) below) |

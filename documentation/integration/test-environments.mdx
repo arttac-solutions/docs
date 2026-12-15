@@ -1,0 +1,126 @@
+---
+title: 'Live and Test versions'
+description: 'Chat with the Test version of an agent through the REST API, the WebSocket API and the embedded chatbot.'
+---
+
+An agent can keep changes in **Test** before they reach the people who use it. While **Test changes before they go live** is on, every save in the editor creates a new version in Test. The agent's users keep chatting with **Live** until someone presses **Go live**.
+
+You can chat with the Test version from the app, from your own code over the REST and WebSocket APIs, and from an embedded chatbot. This page shows how.
+
+## Terms
+
+| Term | Meaning |
+|------|---------|
+| **Live** | The version the agent's users get. In the API it is the environment `production`, and sessions report it as `environment: null`. |
+| **Test** | The environment `test`. It runs the newest saved version that has not gone live yet. |
+| **Environment** | A named place a version runs in. Every agent with Test switched on has Live and Test. Advanced users can add more, for example `staging`. |
+| **Version** | A saved configuration of the agent, numbered `v1`, `v2`, and so on. |
+
+<Note>
+Test only exists while **Test changes before they go live** is switched on for the agent. Switch it on in the agent's ⋮ menu under **Live and Test**, or in the editor. Without it, every save goes live straight away and only Live exists.
+</Note>
+
+## Pick the version when you create a session
+
+A session runs one environment. You choose it once, when you create the session. The WebSocket connection and every later message use the session's choice.
+
+```bash
+# Chat with Test
+curl -X GET "https://api.artaios.ai/api/v1/sessions/from-agent/?agent_key=YOUR_AGENT_KEY&environment=test" \
+  -H "x-api-key: YOUR_API_KEY"
+
+# Chat with Live: leave out environment (or pass environment=production)
+curl -X GET "https://api.artaios.ai/api/v1/sessions/from-agent/?agent_key=YOUR_AGENT_KEY" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+The response tells you which version and environment the session runs:
+
+```json
+{
+  "success": true,
+  "session_id": "6f1c2a4e-8b0d-4c55-9a77-3e2f1d9b8c10",
+  "config_hash": "object:7fd58e56c1b04a2f9e3d8b6a5c4e2f1d0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d",
+  "agent_id": "550e8400-e29b-41d4-a716-446655440000",
+  "agent_name": "Support Assistant",
+  "version": "v5",
+  "environment": "test"
+}
+```
+
+`environment` is `null` for a Live session.
+
+### Pin an exact version
+
+To run one saved version, for example to compare an old one, pass `version` instead of `environment`:
+
+```bash
+curl -X GET "https://api.artaios.ai/api/v1/sessions/from-agent/?agent_key=YOUR_AGENT_KEY&version=v3" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+A pinned session stays on that version. You cannot pass `version` and `environment` together.
+
+<Warning>
+Pinning a version needs an authenticated request (API key or a signed-in user). The public chatbot cannot pin a version; see [Public chatbot](#public-chatbot).
+</Warning>
+
+### Errors
+
+| Status | `error.type` | When |
+|--------|--------------|------|
+| 400 | `ambiguous_target` | Both `version` and `environment` were passed. |
+| 403 | `version_pin_not_public` | A public chatbot request passed `version` (also when it passed `environment` as well). |
+| 404 | `environment_not_found` | The agent has no environment with that name, or Test is switched off. |
+| 404 | `agent_error` | The agent has no version with that number. |
+
+## WebSocket
+
+The WebSocket API has no environment parameter. Create the session over REST as shown above, then connect with its `session_id` as described in the [WebSocket API](/documentation/integration/websocket-api). The session runs the environment it was created with.
+
+## Embedded chatbot
+
+Pass `agentEnvironment` when you initialize the widget:
+
+```javascript
+window.artaios.initialize({
+  agentKey: 'YOUR_AGENT_KEY',
+  agentEnvironment: 'test',
+})
+```
+
+Leave `agentEnvironment` out to chat with Live.
+
+<Warning>
+Use `agentEnvironment: 'test'` on test pages only. Everyone who opens that page chats with your unreleased changes.
+</Warning>
+
+### Public chatbot
+
+A public chatbot is authenticated by its agent key and the allowed website URLs. It may:
+
+- chat with Live,
+- chat with Test or another named environment of the agent (`agentEnvironment`).
+
+It may not pin an exact version. `agentVersion` in the widget and `version` in the API are refused with `403 version_pin_not_public`. Old or unreleased versions can only be run by authenticated callers.
+
+## When a new version arrives
+
+Open sessions follow their environment. When you save to Test, every open Test session uses the new version from its next message on. When you press **Go live**, every open Live session does the same. A message that is still running finishes on the version it started with.
+
+Sessions created with `version` are the exception: they stay on the pinned version.
+
+To see which version a session runs right now, read it from the session:
+
+```bash
+curl -X GET "https://api.artaios.ai/api/v1/sessions/SESSION_ID/" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+The response contains `version` and `environment`. The [sessions list](/api-reference/sessions/list) contains them for every session.
+
+## Going live
+
+Pressing **Go live** in the app makes Live run exactly the version Test runs. Nothing changes for your integration: Live sessions move to the new version on their next message, and new sessions without `environment` start on it.
+
+If you switch Test off while Test has a version that has not gone live, the app asks whether to **Go live first** or **Discard** the Test changes. Discarding deletes the Test versions that never went live. Sessions that ran on them follow their environment again from their next message.
