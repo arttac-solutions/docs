@@ -52,36 +52,15 @@
         "tab": "User Guide",
         "groups": [
           {
-            "group": "Get started",
-            "icon": "rocket",
+            "group": "User Guide",
+            "icon": "book-open",
             "pages": [
-              "user-guide/what-is-artaios",
-              "user-guide/first-chat"
-            ]
-          },
-          {
-            "group": "What Artaios can do",
-            "icon": "wand-magic-sparkles",
-            "pages": [
-              "user-guide/files-and-documents",
-              "user-guide/web-research",
-              "user-guide/build-an-agent",
-              "user-guide/schedule-tasks"
-            ]
-          },
-          {
-            "group": "Your tools and content",
-            "icon": "plug",
-            "pages": [
-              "user-guide/connect-accounts",
-              "user-guide/agents-and-library"
-            ]
-          },
-          {
-            "group": "Help",
-            "icon": "circle-question",
-            "pages": [
-              "user-guide/tips-and-faq"
+              "user-guide/start-here",
+              "user-guide/everyday-recipes",
+              "user-guide/let-an-agent-do-it",
+              "user-guide/connect-accounts-and-documents",
+              "user-guide/automate",
+              "user-guide/trust-and-troubleshooting"
             ]
           }
         ]
