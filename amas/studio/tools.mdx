@@ -61,7 +61,8 @@ agents:
   - name: "research_agent"
     agent_type: "react_agent"
     tools: ["tavily_search", "wikipedia_search"]  # Add tool names here
-    system_prompt: "You are a research assistant."
+    prompt_config:
+      system_prompt: "You are a research assistant."
 ```
 
 <Info>
@@ -128,7 +129,8 @@ agents:
       - "outlook_list_emails"
       - "outlook_get_email"
       - "outlook_send_email"
-    system_prompt: "You are an email assistant."
+    prompt_config:
+      system_prompt: "You are an email assistant."
 ```
 
 #### Specifying a Connection
@@ -143,7 +145,8 @@ agents:
       - name: "outlook_list_emails"
         tool_type: "outlook_list_emails"
         connection: "conn_123abc"  # Specify connection
-    system_prompt: "You are an email assistant."
+    prompt_config:
+      system_prompt: "You are an email assistant."
 ```
 
 <Info>
@@ -334,9 +337,10 @@ agents:
   - name: "researcher"
     agent_type: "react_agent"
     tools: ["tavily_search"]
-    system_prompt: |
-      You are a research assistant. When asked about current events or facts,
-      use web search to find accurate information.
+    prompt_config:
+      system_prompt: |
+        You are a research assistant. When asked about current events or facts,
+        use web search to find accurate information.
 ```
 
 ### Mathematical Calculations
@@ -346,8 +350,9 @@ agents:
   - name: "math_assistant"
     agent_type: "react_agent"
     tools: ["calculator"]
-    system_prompt: |
-      You are a mathematical assistant. Use the calculator for arithmetic.
+    prompt_config:
+      system_prompt: |
+        You are a mathematical assistant. Use the calculator for arithmetic.
 ```
 
 ### Multi-Tool Agent
@@ -357,13 +362,14 @@ agents:
   - name: "assistant"
     agent_type: "react_agent"
     tools: ["tavily_search", "wikipedia_search", "calculator"]
-    system_prompt: |
-      You are a helpful assistant with access to:
-      - Web search for current information
-      - Wikipedia for general knowledge
-      - Calculator for math
+    prompt_config:
+      system_prompt: |
+        You are a helpful assistant with access to:
+        - Web search for current information
+        - Wikipedia for general knowledge
+        - Calculator for math
       
-      Use the appropriate tool for each task.
+        Use the appropriate tool for each task.
 ```
 
 ## What's Next?

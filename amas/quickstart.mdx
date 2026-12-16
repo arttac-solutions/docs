@@ -36,7 +36,8 @@ agents:
   - name: "test_basic_agent"
     agent_type: "react_agent"
     description: "A simple sessional agent for testing dynamic loading"
-    system_prompt: "You are a helpful AI assistant."
+    prompt_config:
+      system_prompt: "You are a helpful AI assistant."
     llm_config:
       temperature: 1.0
       max_tokens: 500

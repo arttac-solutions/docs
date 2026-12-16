@@ -99,19 +99,21 @@ architecture: "workflow"
 agents:
   - name: "writer"
     agent_type: "react_agent"
-    system_prompt: "Write a blog post on the given topic."
+    prompt_config:
+      system_prompt: "Write a blog post on the given topic."
   
   - name: "quality_checker"
     agent_type: "react_agent"
     
-    system_prompt: |
-      Review the blog post for quality. Check for:
-      - Clear and engaging writing
-      - Proper grammar and spelling
-      - Logical structure
-      - Appropriate length
+    prompt_config:
+      system_prompt: |
+        Review the blog post for quality. Check for:
+        - Clear and engaging writing
+        - Proper grammar and spelling
+        - Logical structure
+        - Appropriate length
       
-      Determine if it passes quality standards.
+        Determine if it passes quality standards.
     
     structured_output:
       enabled: true
@@ -130,13 +132,15 @@ agents:
   
   - name: "reviser"
     agent_type: "react_agent"
-    system_prompt: |
-      Revise the blog post based on the quality feedback provided.
-      Address all issues and implement suggestions.
+    prompt_config:
+      system_prompt: |
+        Revise the blog post based on the quality feedback provided.
+        Address all issues and implement suggestions.
   
   - name: "publisher"
     agent_type: "react_agent"
-    system_prompt: "Format and publish the approved blog post."
+    prompt_config:
+      system_prompt: "Format and publish the approved blog post."
 
 edges:
   - from: "__start__"
@@ -175,11 +179,12 @@ agents:
   - name: "ticket_classifier"
     agent_type: "react_agent"
     
-    system_prompt: |
-      Analyze the customer support ticket and classify it into one of these categories:
-      - technical: Technical issues, bugs, errors
-      - billing: Payment, invoices, subscription questions
-      - general: General inquiries, feedback, other
+    prompt_config:
+      system_prompt: |
+        Analyze the customer support ticket and classify it into one of these categories:
+        - technical: Technical issues, bugs, errors
+        - billing: Payment, invoices, subscription questions
+        - general: General inquiries, feedback, other
     
     structured_output:
       enabled: true
@@ -199,16 +204,19 @@ agents:
   - name: "tech_support"
     agent_type: "react_agent"
     tools: ["search_knowledge_bases", "jira_create_issue"]
-    system_prompt: "Handle technical support issues. Search knowledge base and create bug reports if needed."
+    prompt_config:
+      system_prompt: "Handle technical support issues. Search knowledge base and create bug reports if needed."
   
   - name: "billing_support"
     agent_type: "react_agent"
     tools: ["lexware_get_invoices", "lexware_create_invoice"]
-    system_prompt: "Handle billing and payment inquiries. Access payment history and generate invoices."
+    prompt_config:
+      system_prompt: "Handle billing and payment inquiries. Access payment history and generate invoices."
   
   - name: "general_support"
     agent_type: "react_agent"
-    system_prompt: "Handle general customer inquiries with friendly, helpful responses."
+    prompt_config:
+      system_prompt: "Handle general customer inquiries with friendly, helpful responses."
 
 edges:
   - from: "__start__"

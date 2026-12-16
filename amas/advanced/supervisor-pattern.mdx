@@ -185,15 +185,16 @@ agents:
       show_output_to_user: true
       show_reasoning: true
     
-    system_prompt: |
-      You are a Research Specialist in a multi-agent team.
+    prompt_config:
+      system_prompt: |
+        You are a Research Specialist in a multi-agent team.
       
-      Your expertise includes:
-      - Web search and information gathering
-      - Fact-checking and source verification
-      - Identifying reliable sources
+        Your expertise includes:
+        - Web search and information gathering
+        - Fact-checking and source verification
+        - Identifying reliable sources
       
-      Always provide detailed, well-sourced research results.
+        Always provide detailed, well-sourced research results.
 
   # Analysis Agent
   - name: "analysis_agent"
@@ -210,15 +211,16 @@ agents:
     streaming_config:
       show_output_to_user: true
     
-    system_prompt: |
-      You are an Analysis Specialist in a multi-agent team.
+    prompt_config:
+      system_prompt: |
+        You are an Analysis Specialist in a multi-agent team.
       
-      Your expertise includes:
-      - Data analysis and statistical processing
-      - Pattern recognition and trend identification
-      - Insight generation from complex information
+        Your expertise includes:
+        - Data analysis and statistical processing
+        - Pattern recognition and trend identification
+        - Insight generation from complex information
       
-      Focus on extracting meaningful insights.
+        Focus on extracting meaningful insights.
 
   # Synthesis Agent
   - name: "synthesis_agent"
@@ -228,15 +230,16 @@ agents:
     streaming_config:
       show_output_to_user: true
     
-    system_prompt: |
-      You are a Synthesis Specialist in a multi-agent team.
+    prompt_config:
+      system_prompt: |
+        You are a Synthesis Specialist in a multi-agent team.
       
-      Your expertise includes:
-      - Combining research and analysis into coherent narratives
-      - Creating well-structured, comprehensive reports
-      - Ensuring completeness and coherence
+        Your expertise includes:
+        - Combining research and analysis into coherent narratives
+        - Creating well-structured, comprehensive reports
+        - Ensuring completeness and coherence
       
-      Create comprehensive, well-organized final responses.
+        Create comprehensive, well-organized final responses.
 
 entry_point: "research_supervisor"
 ```

@@ -149,11 +149,12 @@ agents:
         config:
           top_k: 5
     
-    system_prompt: |
-      You are a customer support agent with access to our support documentation.
+    prompt_config:
+      system_prompt: |
+        You are a customer support agent with access to our support documentation.
       
-      Always search the knowledge base first for answers to customer questions.
-      Provide accurate information based on our documentation.
+        Always search the knowledge base first for answers to customer questions.
+        Provide accurate information based on our documentation.
 ```
 
 ### Hybrid Search with RRF Fusion
@@ -176,11 +177,12 @@ agents:
           search_ef: 128
           score_threshold: 0.7
     
-    system_prompt: |
-      You are a research assistant with access to internal research papers.
+    prompt_config:
+      system_prompt: |
+        You are a research assistant with access to internal research papers.
       
-      Search the knowledge base for relevant research before using web search.
-      Prioritize high-quality, relevant results.
+        Search the knowledge base for relevant research before using web search.
+        Prioritize high-quality, relevant results.
 ```
 
 ### Query Expansion
@@ -203,9 +205,10 @@ agents:
           query_model: "gpt-4o"
           max_num_query_expansions: 3
     
-    system_prompt: |
-      You are an expert product support agent.
-      Use query expansion to find relevant documentation.
+    prompt_config:
+      system_prompt: |
+        You are an expert product support agent.
+        Use query expansion to find relevant documentation.
 ```
 
 ### UKnow Cloud Storage Search
@@ -226,9 +229,10 @@ agents:
             search_type: "similarity"
             fetch_k: 10
     
-    system_prompt: |
-      You have access to company SharePoint documents.
-      Search the knowledge base to find relevant information.
+    prompt_config:
+      system_prompt: |
+        You have access to company SharePoint documents.
+        Search the knowledge base to find relevant information.
 ```
 
 ### Multiple Knowledge Bases
@@ -251,12 +255,13 @@ agents:
         config:
           top_k: 5
     
-    system_prompt: |
-      You have access to multiple knowledge bases:
-      - Technical documentation
-      - Company policies
+    prompt_config:
+      system_prompt: |
+        You have access to multiple knowledge bases:
+        - Technical documentation
+        - Company policies
       
-      Search the appropriate knowledge base based on the question type.
+        Search the appropriate knowledge base based on the question type.
 ```
 
 

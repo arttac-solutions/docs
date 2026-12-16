@@ -240,7 +240,8 @@ Use knowledge bases in agent configurations:
 ```yaml
 name: "Support Agent"
 agent_type: "react_agent"
-system_prompt: "You are a helpful support agent..."
+prompt_config:
+  system_prompt: "You are a helpful support agent..."
 knowledge_bases:
   - name: "product_kb"
     knowledge_base_type: "milvus"
