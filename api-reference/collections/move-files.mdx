@@ -1,0 +1,71 @@
+---
+title: 'Move Files'
+openapi: 'POST /api/v1/collections/{collection_id}/move_files/'
+---
+
+Take files out of this collection and put them into another one. The files themselves are not changed. A move to another top-level folder needs the approval of each colleague whose files it takes. The request is refused as a whole when a name is already taken in the target.
+
+<ParamField path="collection_id" type="string" required>
+  The source collection ID
+</ParamField>
+
+## Request Body
+
+<ParamField body="datasource_ids" type="array" required>
+  UUIDs of the files to move. Between 1 and 500 entries.
+</ParamField>
+
+<ParamField body="to_collection_id" type="string" required>
+  UUID of the target collection
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/move_files/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "datasource_ids": ["287fc350-737d-4977-9c05-78ba57f625e6"],
+    "to_collection_id": "2d5c7a52-6a38-4f5c-8a0b-0d3c5f1c9b11"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/move_files/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={
+        "datasource_ids": ["287fc350-737d-4977-9c05-78ba57f625e6"],
+        "to_collection_id": "2d5c7a52-6a38-4f5c-8a0b-0d3c5f1c9b11",
+    }
+)
+result = response.json()
+```
+</CodeGroup>
+
+## Response
+
+Returns `200 OK`:
+
+```json
+{
+  "success": true,
+  "message": "Files moved",
+  "collection": { "id": "8f191fa3-8534-4980-9624-a33dac8454f2", "...": "..." },
+  "subjects_losing_access": [],
+  "subjects_with_lower_level": []
+}
+```
+
+`collection` is the source collection after the move. `subjects_losing_access` and `subjects_with_lower_level` have the same shape as in [Move Sub-folder](/api-reference/collections/reparent).
+
+## Errors
+
+| Status | Cause |
+|--------|-------|
+| `400` | Validation error, or a refusal with a `code` such as `duplicate_sibling_name` |
+| `403` | No edit access on a folder, or a file a colleague owns that they have not approved moving to another top-level folder (`code: "not_owner"`, with `operation` of `move_out`, `move_into` or `share_into` and the top-level `folder`) |
+| `404` | Source or target collection not found (`{"success": false, "message": "Folder not found"}`) |
+| `503` | `vector_store_unavailable`: the change was not applied |

@@ -15,6 +15,10 @@ Create a new file collection for organizing related documents.
   Optional description of the collection's purpose
 </ParamField>
 
+<ParamField body="workspace" type="string">
+  Optional workspace UUID to create the collection in. Defaults to your personal workspace.
+</ParamField>
+
 <CodeGroup>
 ```bash cURL
 curl -X POST https://api.artaios.ai/api/v1/collections/ \
@@ -63,16 +67,34 @@ const collection = await response.json();
 
 ## Response
 
+Returns `201 Created`:
+
 ```json
 {
-  "id": "coll_456",
-  "name": "Product Documentation",
-  "description": "All product manuals and guides",
-  "status": "pending",
-  "progress": 0,
-  "data_source_count": 0,
-  "total_size": 0,
-  "created_at": "2025-01-15T10:30:00Z",
-  "updated_at": "2025-01-15T10:30:00Z"
+  "success": true,
+  "message": "Collection created successfully",
+  "collection": {
+    "id": "8f191fa3-8534-4980-9624-a33dac8454f2",
+    "name": "Product Documentation",
+    "description": "All product manuals and guides",
+    "status": "pending",
+    "progress": 0,
+    "data_source_count": 0,
+    "total_size": 0,
+    "datasources": [],
+    "created_by": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "created_by_name": "Jane Doe",
+    "company": "2b7d1a5e-61a4-4f0e-9d7a-3c1f5a9a8e10",
+    "company_name": "Acme",
+    "workspace": "8cef47c7-561c-4eac-b812-988c16411a58",
+    "workspace_name": "My Projects",
+    "workspace_kind": "personal",
+    "created_at": "2025-01-15T10:30:00Z",
+    "updated_at": "2025-01-15T10:30:00Z"
+  }
 }
 ```
+
+<Note>
+A new top-level collection needs a name that is unique among your top-level collections; a duplicate returns `400`. Validation failures return `{"success": false, "message": "...", "errors": {...}}`.
+</Note>

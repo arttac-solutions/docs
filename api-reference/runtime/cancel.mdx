@@ -54,11 +54,11 @@ const result = await response.json();
 ### Error responses
 
 <ResponseField name="400 Bad Request" type="object">
-  Returned as `{"error": "no_active_execution", "message": "No active execution found to cancel"}` when the session has nothing running.
+  Returned as `{"error": {"type": "no_active_execution", "message": "No active execution found to cancel"}}` when the session has nothing running.
 </ResponseField>
 
 <ResponseField name="404 Not Found" type="object">
-  Returned when the session itself doesn't exist (or isn't owned by the authenticated user).
+  Returned as `{"error": {"type": "not_found", "message": "Session not found"}}` when the session itself doesn't exist (or isn't owned by the authenticated user).
 </ResponseField>
 
 ## Cancelling a Human-in-the-Loop pause

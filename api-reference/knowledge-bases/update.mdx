@@ -15,6 +15,10 @@ Modify knowledge base settings including name, description, status, progress, da
   Updated knowledge base name
 </ParamField>
 
+<ParamField body="description" type="string">
+  Updated description
+</ParamField>
+
 <ParamField body="status" type="string">
   Updated status: `pending`, `running`, `completed`, `failed`
 </ParamField>
@@ -27,12 +31,12 @@ Modify knowledge base settings including name, description, status, progress, da
   Array of datasource IDs to include in this knowledge base
 </ParamField>
 
-<ParamField body="ingested_datasources" type="array">
-  Array of datasource IDs that have been successfully ingested
+<ParamField body="selected_collections" type="array">
+  Collection IDs whose active files are merged into the knowledge base scope
 </ParamField>
 
-<ParamField body="failed_datasources" type="array">
-  Array of datasource IDs that failed ingestion
+<ParamField body="selected_datasources" type="array">
+  Individual file IDs merged with the collection files
 </ParamField>
 
 <ParamField body="chunking_strategy" type="object">
@@ -52,7 +56,7 @@ Modify knowledge base settings including name, description, status, progress, da
 </ParamField>
 
 <Note>
-Most commonly updated fields are `name` and `description`. Other fields are typically managed by the system during ingestion.
+`ingested_datasources` and `failed_datasources` are read-only; they are written by ingestion. Most commonly updated fields are `name` and `description`. Other fields are typically managed by the system during ingestion.
 </Note>
 
 <CodeGroup>
@@ -97,4 +101,12 @@ const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/kb_1
 
 ## Response
 
-Returns the updated knowledge base object with new `updated_at` timestamp.
+Returns the updated knowledge base object (not wrapped in a `success` envelope).
+
+| Status | Cause |
+|--------|-------|
+| `400` | Validation error. Also `files_managed_by_folders` when you set `datasources`, `selected_collections` or `selected_datasources` on a folder knowledge base; change its folders instead |
+| `409` | `ingestion_in_progress` (an ingestion is running) or `duplicate_knowledge_base_name` |
+| `503` | `vector_store_unavailable`: the change was not applied |
+
+Changing the file list or the chunking or embedding configuration does not re-index automatically; start a re-index with `POST /api/v1/knowledge-bases/{kb_id}/reindex/`.

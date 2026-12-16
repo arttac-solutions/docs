@@ -45,6 +45,24 @@ All endpoints require authentication using your API key:
   <Card title="Available Collections" icon="folder" href="/api-reference/knowledge-bases/available-collections">
     List collections ready for use
   </Card>
+  <Card title="Create Folder Knowledge Base" icon="folder-plus" href="/api-reference/knowledge-bases/create-folder">
+    Create a folder and its knowledge base together
+  </Card>
+  <Card title="Quick Create" icon="bolt" href="/api-reference/knowledge-bases/quick-create">
+    Upload files and create an indexed knowledge base in one call
+  </Card>
+  <Card title="Re-index" icon="rotate" href="/api-reference/knowledge-bases/reindex">
+    Start or repeat ingestion
+  </Card>
+  <Card title="Retry Failed" icon="arrow-rotate-right" href="/api-reference/knowledge-bases/retry-failed">
+    Retry files that failed to index
+  </Card>
+  <Card title="Search" icon="magnifying-glass" href="/api-reference/knowledge-bases/search">
+    Semantic search across your knowledge bases
+  </Card>
+  <Card title="Embedding Configuration" icon="gear" href="/api-reference/knowledge-bases/embedding-config">
+    Default and supported embedding models
+  </Card>
 </CardGroup>
 
 ## Processing Engine
@@ -69,8 +87,8 @@ Define knowledge base with data sources, chunking strategy, and embedding config
   "name": "Product Knowledge Base",
   "description": "Product documentation and guides",
   "processing_engine": "milvus",
-  "selected_collections": ["coll_123"],
-  "selected_datasources": ["ds_456"],
+  "selected_collections": ["123e4567-e89b-12d3-a456-426614174000"],
+  "selected_datasources": ["287fc350-737d-4977-9c05-78ba57f625e6"],
   "chunking_strategy": {
     "strategy": "recursive",
     "chunk_size": 500,
@@ -87,7 +105,9 @@ Define knowledge base with data sources, chunking strategy, and embedding config
 ```
 
 ### 2. Processing
-Knowledge base processes data source content in two phases:
+Creating a knowledge base does not index it. Start ingestion explicitly with [Re-index](/api-reference/knowledge-bases/reindex) (`POST /api/v1/knowledge-bases/{kb_id}/reindex/`; body: optional `force` boolean and `datasource_ids` array). It returns `{"success": true, "knowledge_base": {...}}`, or `409` with `ingestion_in_progress` while a run is live. Files that failed can be retried with [Retry Failed](/api-reference/knowledge-bases/retry-failed). To upload files and index in a single call, use [Quick Create](/api-reference/knowledge-bases/quick-create).
+
+Once started, the knowledge base processes data source content in two phases:
 
 **Phase 1: Chunking (0-20% progress)**
 - Extract text from documents (PDF, DOCX, TXT, MD, LOG)
@@ -219,17 +239,18 @@ Use knowledge bases in agent configurations:
 
 ```yaml
 name: "Support Agent"
-agent_type: "llm_agent"
+agent_type: "react_agent"
 system_prompt: "You are a helpful support agent..."
 knowledge_bases:
   - name: "product_kb"
     knowledge_base_type: "milvus"
-    knowledge_base_id: "kb_123"
-    retrieval_config:
-      strategy: "dense"
+    enabled: true
+    id: "5d2f7c1e-3a4b-4e8f-9c61-0b7a1d2e3f40"
+    config:
       top_k: 10
       search_ef: 64
       metric_type: "COSINE"
+      score_threshold: 0.7
 ```
 
 ### Retrieval Configuration

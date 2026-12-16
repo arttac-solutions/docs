@@ -1,0 +1,76 @@
+---
+title: 'File Delete Preview'
+openapi: 'GET /api/v1/files/{file_id}/delete-preview/'
+---
+
+Preview what [deleting a file](/api-reference/files/delete) would remove, and whether you may delete it. Nothing is deleted. If you may not delete the file, the response only carries the refusal.
+
+<ParamField path="file_id" type="string" required>
+  The file ID
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X GET https://api.artaios.ai/api/v1/files/287fc350-737d-4977-9c05-78ba57f625e6/delete-preview/ \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.artaios.ai/api/v1/files/287fc350-737d-4977-9c05-78ba57f625e6/delete-preview/",
+    headers={"x-api-key": "YOUR_API_KEY"}
+)
+preview = response.json()
+```
+</CodeGroup>
+
+## Response
+
+Returns `200 OK`:
+
+```json
+{
+  "allowed": true,
+  "code": null,
+  "missing": null,
+  "reason": null,
+  "lines": [
+    {"type": "collections", "id": "8f191fa3-8534-4980-9624-a33dac8454f2", "name": "Product Documentation"},
+    {"type": "knowledge_bases", "id": "5a1c0f0e-3b7e-4a7e-9d1e-6a5a3f0a1c11", "name": "Product KB"}
+  ],
+  "unseen": []
+}
+```
+
+<ResponseField name="allowed" type="boolean">
+  Whether you may delete the file
+</ResponseField>
+
+<ResponseField name="code" type="string | null">
+  Refusal code when `allowed` is `false`
+</ResponseField>
+
+<ResponseField name="missing" type="string | null">
+  The permission scope you lack, when that is the reason
+</ResponseField>
+
+<ResponseField name="reason" type="string | null">
+  Refusal reason as an English sentence
+</ResponseField>
+
+<ResponseField name="lines" type="array">
+  The collections (listed first) and knowledge bases you can see that lose the file. Each has `type` (`collections` or `knowledge_bases`), `id` and `name`. Empty when `allowed` is `false`.
+</ResponseField>
+
+<ResponseField name="unseen" type="array">
+  Counts of affected rows you may not list. Each entry has `type`, `row_count`, `owner_count` and, where it applies, `effect` and `code`. Empty when `allowed` is `false`.
+</ResponseField>
+
+## Errors
+
+| Status | Cause |
+|--------|-------|
+| `403` | Access denied |
+| `404` | File not found |

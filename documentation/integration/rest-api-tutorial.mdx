@@ -45,7 +45,7 @@ curl -X POST https://api.artaios.ai/api/v1/sessions/ \
     "agents": [
       {
         "name": "support_agent",
-        "agent_type": "llm_agent",
+        "agent_type": "react_agent",
         "description": "Handles customer inquiries",
         "prompt_config": {
           "system_prompt": "You are a helpful customer support agent. Provide accurate and friendly responses."
@@ -222,24 +222,27 @@ AMAS officially supports three different methods for sending images to an agent.
 
 ### Method 1: The "Upload First" Method (Highly Recommended)
 
-If you are building an interface where users upload local files, you should upload the image to the AMAS API first. This returns a temporary, secure URL that you then pass to the agent. This method **reduces LLM token consumption by ~95%** compared to Base64 encoding.
+If you are building an interface where users upload local files, upload the image to the session as an artifact first. The response contains a presigned URL that you then pass to the agent. This method **reduces LLM token consumption by ~95%** compared to Base64 encoding.
 
 **Step 1: Upload the Image**
 
 ```bash
-curl -X POST https://api.artaios.ai/api/v1/images/upload/ \
+curl -X POST https://api.artaios.ai/api/v1/sessions/session_abc123/artifacts/ \
   -H "x-api-key: YOUR_API_KEY" \
-  -F "image=@/path/to/your/image.jpg"
+  -F "file=@/path/to/your/image.jpg"
 ```
 
-Response:
+Response (`201 Created`, shortened):
 ```json
 {
-  "url": "https://api.artaios.ai/media/uploaded_images/temp_xyz.jpg",
-  "media_type": "image/jpeg",
-  "size": 102400
+  "artifact_id": "7b7a6e2a-7c7a-4a2e-9a3e-2e6e7a6e7a6e",
+  "url": "https://storage.example.com/company/.../image.jpg?X-Amz-Signature=...",
+  "mime_type": "image/jpeg",
+  "file_size": 102400
 }
 ```
+
+See [Upload Artifact](/api-reference/artifacts/upload) for all fields and limits (50 MB maximum).
 
 **Step 2: Send the URL to the Agent**
 
@@ -254,9 +257,11 @@ curl -X POST https://api.artaios.ai/api/v1/runtime/session_abc123/execute/ \
         "text": "What is shown in this image?"
       },
       {
-        "type": "image_url",
-        "image_url": {
-          "url": "https://api.artaios.ai/media/uploaded_images/temp_xyz.jpg"
+        "type": "image",
+        "source": {
+          "type": "url",
+          "media_type": "image/jpeg",
+          "url": "https://storage.example.com/company/.../image.jpg?X-Amz-Signature=..."
         }
       }
     ]
@@ -278,8 +283,10 @@ curl -X POST https://api.artaios.ai/api/v1/runtime/session_abc123/execute/ \
         "text": "What is shown in this image?"
       },
       {
-        "type": "image_url",
-        "image_url": {
+        "type": "image",
+        "source": {
+          "type": "url",
+          "media_type": "image/jpeg",
           "url": "https://example.com/public-image.jpg"
         }
       }
@@ -302,9 +309,11 @@ curl -X POST https://api.artaios.ai/api/v1/runtime/session_abc123/execute/ \
         "text": "Analyze this screenshot"
       },
       {
-        "type": "image_url",
-        "image_url": {
-          "url": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEA..."
+        "type": "image",
+        "source": {
+          "type": "base64",
+          "media_type": "image/jpeg",
+          "data": "/9j/4AAQSkZJRgABAQEA..."
         }
       }
     ]

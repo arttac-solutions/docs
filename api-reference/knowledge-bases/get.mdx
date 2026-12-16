@@ -47,6 +47,8 @@ const kb = await response.json();
   "normalized_dataset_name": "product_knowledge_base",
   "status": "completed",
   "progress": 100,
+  "is_indexing": false,
+  "is_empty": false,
   "datasources": [],
   "datasource_count": 2,
   "total_datasources": 2,
@@ -69,6 +71,12 @@ const kb = await response.json();
     }
   },
   "success_rate": 100,
+  "needs_reindex": false,
+  "staleness": {},
+  "last_ingestion_config_fingerprint": "",
+  "primary_retrieval_method": null,
+  "selected_collections": [],
+  "selected_datasources": [],
   "chunking_strategy": {
     "strategy": "recursive",
     "chunk_size": 500,
@@ -83,9 +91,16 @@ const kb = await response.json();
   },
   "llm_config": {},
   "processing_metadata": {},
+  "collection": null,
+  "auto_reindex": false,
   "created_by_name": "John Doe",
   "company_name": "Acme Corp",
+  "workspace": "b6b180fa-e7b6-4c9b-93a2-da112157139a",
+  "workspace_name": "My Projects",
+  "workspace_kind": "personal",
   "created_at": "2025-01-15T10:30:00Z",
   "updated_at": "2025-01-15T10:35:00Z"
 }
 ```
+
+`datasources`, `ingested_datasources` and `failed_datasources` contain full file objects in the same shape as [Get File](/api-reference/files/get). Poll `is_indexing` rather than `status` alone to see whether a run is active; `needs_reindex` is `true` when the configuration or files changed since the last ingestion.

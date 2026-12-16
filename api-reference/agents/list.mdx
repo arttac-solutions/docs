@@ -43,7 +43,7 @@ Returns a paginated object. The agent configuration objects are in `results`:
   "results": [
     {
       "id": "550e8400-e29b-41d4-a716-446655440000",
-      "agent_key": "customer_support_agent",
+      "agent_key": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
       "name": "Customer Support Agent",
       "description": "Answers customer questions",
       "icon": "",
@@ -85,7 +85,7 @@ curl -X GET "https://api.artaios.ai/api/v1/agent/?page=2&page_size=50" \
 
 <Note>
 **Key Response Fields:**
-- `agent_key` - Unique identifier derived from agent name
+- `agent_key` - Randomly generated identifier (UUID), stable across versions of this agent; not derived from the name
 - `version_number` - Current version of the agent configuration
 - `config_hash` - Hash of the current configuration for change detection
 - `workspace`, `workspace_name`, `workspace_kind` - The workspace the agent lives in

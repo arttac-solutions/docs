@@ -19,7 +19,11 @@ Include your API key in the `x-api-key` header with every request:
 x-api-key: YOUR_API_KEY
 ```
 
-API keys are generated in the settings of Agent Studio with an expiration date and can be invalidated when needed.
+API keys are generated in the settings of Agent Studio with an expiration date and can be invalidated when needed. API access must be enabled for your account (it depends on your subscription); a valid key on an account without API access is rejected.
+
+<Note>
+The dashboard itself authenticates with a JWT Bearer token (`Authorization: Bearer <token>`), which the same endpoints also accept. This page covers `x-api-key`, the mechanism intended for external API consumers.
+</Note>
 
 ## Usage Examples
 
@@ -30,9 +34,15 @@ curl -X POST https://api.artaios.ai/api/v1/agent/validate/ \
   -H "Content-Type: application/json" \
   -d '{
     "name": "My Agent",
-    "agent_type": "llm_agent",
-    "system_prompt": "You are a helpful assistant.",
-    "llm_config": {"model": "gpt-4o"}
+    "description": "A test agent",
+    "entry_point": "assistant",
+    "agents": [
+      {
+        "name": "assistant",
+        "agent_type": "react_agent",
+        "prompt_config": {"system_prompt": "You are a helpful assistant."}
+      }
+    ]
   }'
 ```
 
@@ -46,9 +56,15 @@ headers = {
 
 config = {
     "name": "My Agent",
-    "agent_type": "llm_agent",
-    "system_prompt": "You are a helpful assistant.",
-    "llm_config": {"model": "gpt-4o"}
+    "description": "A test agent",
+    "entry_point": "assistant",
+    "agents": [
+        {
+            "name": "assistant",
+            "agent_type": "react_agent",
+            "prompt_config": {"system_prompt": "You are a helpful assistant."}
+        }
+    ]
 }
 
 response = requests.post(
@@ -62,9 +78,15 @@ print(response.json())
 ```javascript JavaScript
 const config = {
   name: "My Agent",
-  agent_type: "llm_agent",
-  system_prompt: "You are a helpful assistant.",
-  llm_config: {model: "gpt-4o"}
+  description: "A test agent",
+  entry_point: "assistant",
+  agents: [
+    {
+      name: "assistant",
+      agent_type: "react_agent",
+      prompt_config: {system_prompt: "You are a helpful assistant."}
+    }
+  ]
 };
 
 const response = await fetch('https://api.artaios.ai/api/v1/agent/validate/', {
@@ -110,39 +132,18 @@ API keys are generated with an expiration date. Make sure to rotate your keys be
 
 ## Authentication Errors
 
-### 401 Unauthorized
-
-Invalid or expired authentication credentials:
+Authentication failures return `401 Unauthorized` (with a `WWW-Authenticate` header) in the standard Django REST Framework form, with a human-readable `detail` message:
 
 ```json
 {
-  "error": {
-    "type": "authentication_error",
-    "message": "Invalid or missing authentication credentials"
-  }
+  "detail": "Invalid API key provided. Please check your 'x-api-key' header and try again."
 }
 ```
 
-### 403 Forbidden
+Messages you may see:
 
-Insufficient permissions to access the resource:
+- `Invalid API key provided. Please check your 'x-api-key' header and try again.`
+- `API key is expired or invalid. Please generate a new API key from your account settings.`
+- `Your account is not eligible for API Access. Please upgrade your subscription to use this endpoint.`
 
-```json
-{
-  "error": {
-    "type": "permission_error",
-    "message": "You do not have permission to access this resource"
-  }
-}
-```
-
-### Expired API Key
-
-```json
-{
-  "error": {
-    "type": "authentication_error",
-    "message": "API key has expired"
-  }
-}
-```
+A request without any credentials is rejected the same way (`401`). Permission failures on a resource you can authenticate against (for example editing an agent you only have *Can use* access to) return `403` with a `detail` message. Errors raised by the session and runtime endpoints use a different envelope, `{"error": {"type": "...", "message": "..."}}`, see [Sessions](/api-reference/sessions/overview#errors).

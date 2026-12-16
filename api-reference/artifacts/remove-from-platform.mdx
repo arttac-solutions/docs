@@ -63,6 +63,10 @@ const response = await fetch(
   Returned as `{"error": "Artifact not found."}` when no matching artifact exists, or `{"error": "not_found_on_platform", "message": "Artifact is not saved to Knowledge Base"}` when the artifact was never copied to the platform (or was already removed).
 </ResponseField>
 
+<ResponseField name="503 Service Unavailable" type="object">
+  Returned as `{"error": "vector_store_unavailable", "message": "..."}` when the vector store cannot be reached. The file was not removed; retry later.
+</ResponseField>
+
 ## Copying an artifact to the Knowledge Base
 
 This endpoint undoes `POST /api/v1/sessions/{session_id}/artifacts/{artifact_id}/copy-to-platform/`, which copies an AI-generated artifact into the platform's persistent file storage so it survives beyond the session (optionally into a specific workspace via a `version`/workspace body field). That route isn't covered in depth in this reference — see the [Artifacts overview](/api-reference/artifacts/overview) for the full endpoint table.

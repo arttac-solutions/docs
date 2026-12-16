@@ -3,12 +3,12 @@ title: 'Create Knowledge Base'
 openapi: 'POST /api/v1/knowledge-bases/'
 ---
 
-Create a new knowledge base from collections and data sources with customizable chunking and embedding configurations.
+Create a new knowledge base from collections and data sources with customizable chunking and embedding configurations. Creating does not start indexing; call [Re-index](/api-reference/knowledge-bases/reindex) (`POST /api/v1/knowledge-bases/{kb_id}/reindex/`) to ingest the files. To upload files and start indexing in one request, see [Quick Create](/api-reference/knowledge-bases/quick-create).
 
 ## Request Body
 
 <ParamField body="name" type="string" required>
-  Knowledge base name
+  Knowledge base name. Must be unique among your own knowledge bases (case-insensitive).
 </ParamField>
 
 <ParamField body="description" type="string">
@@ -22,15 +22,13 @@ Create a new knowledge base from collections and data sources with customizable 
 </ParamField>
 
 <ParamField body="selected_collections" type="array">
-  Array of collection IDs to include. Data sources from these collections will be extracted automatically.
-  
-  Either `selected_collections` or `selected_datasources` (or both) must be provided.
+  Array of collection UUIDs to include. Data sources from these collections will be extracted automatically.
 </ParamField>
 
 <ParamField body="selected_datasources" type="array">
-  Array of individual data source IDs to include.
-  
-  Either `selected_collections` or `selected_datasources` (or both) must be provided.
+  Array of individual data source (file) UUIDs to include.
+
+  Both source fields are optional; a knowledge base can be created empty and filled later via `PATCH`. If the selected files live in different workspaces the request is rejected with `400`.
 </ParamField>
 
 <ParamField body="chunking_strategy" type="object">
@@ -44,8 +42,14 @@ Create a new knowledge base from collections and data sources with customizable 
   
   **Required fields:**
   - `provider`: `"azure_openai"` | `"mistral"` | `"telekom_otc"`
-  - `model`: Model name (e.g., `"text-embedding-ada-002"`, `"mistral-embed"`)
+  - `model`: Model name (e.g., `"text-embedding-ada-002"`, `"mistral-embed"`). The provider and model must be a supported combination, otherwise the request is rejected with `400`.
   - `dimensions`: Vector dimensions (e.g., `1536`, `1024`)
+
+  [`GET /api/v1/knowledge-bases/embedding_config/`](/api-reference/knowledge-bases/embedding-config) returns the configured default and the supported provider/model pairs.
+</ParamField>
+
+<ParamField body="workspace" type="string">
+  Optional workspace UUID. Defaults to the workspace of the selected sources, otherwise your personal workspace.
 </ParamField>
 
 <ParamField body="save_as_collection" type="boolean" default="false">
@@ -164,7 +168,7 @@ curl -X POST https://api.artaios.ai/api/v1/knowledge-bases/ \
     "name": "Product Knowledge Base",
     "description": "Product documentation and guides",
     "processing_engine": "milvus",
-    "selected_collections": ["coll_123", "coll_456"]
+    "selected_collections": ["123e4567-e89b-12d3-a456-426614174000", "223e4567-e89b-12d3-a456-426614174000"]
   }'
 ```
 
@@ -175,7 +179,7 @@ data = {
     "name": "Product Knowledge Base",
     "description": "Product documentation and guides",
     "processing_engine": "milvus",
-    "selected_collections": ["coll_123", "coll_456"]
+    "selected_collections": ["123e4567-e89b-12d3-a456-426614174000", "223e4567-e89b-12d3-a456-426614174000"]
 }
 
 response = requests.post(
@@ -191,7 +195,7 @@ const data = {
   name: "Product Knowledge Base",
   description: "Product documentation and guides",
   processing_engine: "milvus",
-  selected_collections: ["coll_123", "coll_456"]
+  selected_collections: ["123e4567-e89b-12d3-a456-426614174000", "223e4567-e89b-12d3-a456-426614174000"]
 };
 
 const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/', {
@@ -218,7 +222,7 @@ curl -X POST https://api.artaios.ai/api/v1/knowledge-bases/ \
     "name": "Research Papers KB",
     "description": "Academic research with hierarchical chunking",
     "processing_engine": "milvus",
-    "selected_datasources": ["ds_789", "ds_012"],
+    "selected_datasources": ["287fc350-737d-4977-9c05-78ba57f625e6", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"],
     "chunking_strategy": {
       "strategy": "hierarchical",
       "chunk_overlap": 70,
@@ -242,7 +246,7 @@ data = {
     "name": "Research Papers KB",
     "description": "Academic research with hierarchical chunking",
     "processing_engine": "milvus",
-    "selected_datasources": ["ds_789", "ds_012"],
+    "selected_datasources": ["287fc350-737d-4977-9c05-78ba57f625e6", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"],
     "chunking_strategy": {
         "strategy": "hierarchical",
         "chunk_overlap": 70,
@@ -311,3 +315,11 @@ kb = response.json()
   }
 }
 ```
+
+## Errors
+
+| Status | Body | Cause |
+|--------|------|-------|
+| `400` | `{"success": false, "message": "...", "errors": {...}}` | Validation failed (invalid configuration, mismatched workspaces, ...) |
+| `409` | `{"success": false, "message": "...", "code": "duplicate_knowledge_base_name"}` | You already have a knowledge base with this name |
+| `500` | `{"success": false, "message": "...", "code": "create_failed"}` | Unexpected failure |

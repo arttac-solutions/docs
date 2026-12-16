@@ -1,0 +1,76 @@
+---
+title: 'Retry Failed Files'
+openapi: 'POST /api/v1/knowledge-bases/{kb_id}/retry_failed/'
+---
+
+Retry ingestion for the files that did not make it into the knowledge base. The run starts in the background; poll [Check Status](/api-reference/knowledge-bases/check-status) to follow it. The request takes no body.
+
+## Path Parameters
+
+<ParamField path="kb_id" type="string" required>
+  The knowledge base ID
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/knowledge-bases/KB_ID/retry_failed/ \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/knowledge-bases/KB_ID/retry_failed/",
+    headers={"x-api-key": "YOUR_API_KEY"}
+)
+result = response.json()
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/KB_ID/retry_failed/', {
+  method: 'POST',
+  headers: { 'x-api-key': 'YOUR_API_KEY' }
+});
+const result = await response.json();
+```
+</CodeGroup>
+
+## Behavior
+
+The server picks one of four cases, reported in `retry_type`:
+
+| `retry_type` | When | What is re-run |
+|--------------|------|----------------|
+| `stranded_files` | The previous run died (for example a restart) and left files unindexed | Every active file that was not indexed; finished files keep their vectors. If nothing was indexed at all, a full run |
+| `full_ingestion` | The knowledge base is `failed` and no individual file is listed as failed | The whole run |
+| `migration` | As `full_ingestion`, but the stored embedding provider has no credentials configured on the platform | The knowledge base is switched to the configured embedding model and everything is re-ingested; details in `migration` |
+| `failed_files` | Individual files are listed in `failed_datasources` | Only those files |
+
+If the chunking or embedding configuration changed since the last successful run, a run is widened to a full run (`scope` is `"full"` instead of `"files"`).
+
+## Response
+
+`200` for `failed_files`:
+
+```json
+{
+  "success": true,
+  "message": "Retry started for 2 failed datasources. Processing in background.",
+  "failed_count": 2,
+  "retry_type": "failed_files",
+  "scope": "files"
+}
+```
+
+`stranded_files` returns the same shape with `failed_count` set to the number of unfinished files. `full_ingestion` and `migration` return `success`, `message`, `retry_type` and `migration` (`null` unless migrated; otherwise an object with `from` and `to`, each holding `provider` and `model`).
+
+## Errors
+
+| Status | Body | Cause |
+|--------|------|-------|
+| `400` | `{"success": false, "message": "No failed datasources to retry"}` | Nothing failed and the knowledge base is not in `failed` state |
+| `409` | `code: "ingestion_in_progress"` | A run is already live on this knowledge base |
+| `500` | `code: "retry_start_failed"` | Unexpected failure while starting the retry |
+
+To re-embed changed files or force a full run, use [Re-index](/api-reference/knowledge-bases/reindex).

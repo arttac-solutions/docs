@@ -36,33 +36,53 @@ All endpoints require authentication using your API key:
   <Card title="Bulk Operations" icon="layers" href="/api-reference/files/bulk-operations">
     Perform operations on multiple files
   </Card>
+  <Card title="Upload Precheck" icon="search" href="/api-reference/files/upload-precheck">
+    Check which file names already exist before uploading
+  </Card>
+  <Card title="Delete Preview" icon="eye" href="/api-reference/files/delete-preview">
+    See what deleting a file would remove, without deleting it
+  </Card>
 </CardGroup>
 
 ## Supported File Types
+
+A file is accepted when its extension (case-insensitive) is in the list below and its content passes a safety check. The maximum file size is **150 MB**.
 
 <Tabs>
   <Tab title="Documents">
     - **PDF**: `.pdf`
     - **Word**: `.doc`, `.docx`
-    - **Text**: `.txt`, `.md`
-    - **Rich Text**: `.rtf`
+    - **OpenDocument**: `.odt`
+    - **Text**: `.txt`, `.md`, `.rtf`
+    - **Subtitles**: `.vtt`
   </Tab>
   <Tab title="Images">
-    - **Common**: `.jpg`, `.jpeg`, `.png`, `.gif`
-    - **Professional**: `.tiff`, `.bmp`, `.webp`
-    - **Vector**: `.svg`
+    - `.jpg`, `.jpeg`, `.png`, `.gif`, `.bmp`, `.webp`, `.svg`
+  </Tab>
+  <Tab title="Video and audio">
+    - **Video**: `.mp4`, `.avi`, `.mov`, `.wmv`, `.flv`, `.webm`
+    - **Audio**: `.mp3`, `.wav`, `.flac`, `.aac`, `.ogg`
   </Tab>
   <Tab title="Data">
-    - **Spreadsheets**: `.xlsx`, `.csv`
-    - **JSON**: `.json`
-    - **XML**: `.xml`
+    - **Spreadsheets**: `.xlsx`, `.xls`, `.csv`
+    - **JSON / XML**: `.json`, `.xml`
+    - **SQL**: `.sql`
   </Tab>
   <Tab title="Code">
-    - **Source**: `.py`, `.js`, `.java`, `.cpp`
+    - **Source**: `.py`, `.js`
     - **Web**: `.html`, `.css`
-    - **Config**: `.yaml`, `.toml`
+    - **Config**: `.yaml`, `.yml`
+  </Tab>
+  <Tab title="Archives">
+    - `.zip`, `.rar`, `.7z`, `.tar`, `.gz`
   </Tab>
 </Tabs>
+
+Any other extension is rejected with `400` (`File type '.xyz' is not allowed`), and a file over the size limit with `400` (`File size exceeds maximum allowed size of 150.0MB`).
+
+<Note>
+Uploads also go through a content check based on the file's leading bytes, with the file name as fallback. It rejects executables, shell and Perl/Python script types, JavaScript types and HTML (a file starting with `<html` or `<!DOCTYPE html`), with `400` (`File MIME type '...' is not allowed`). Chat artifacts use a different, shorter list; see [Upload Artifact](/api-reference/artifacts/upload).
+</Note>
 
 ## File Processing Pipeline
 
@@ -127,8 +147,20 @@ Each file includes comprehensive metadata:
   Categorized file type (document, image, etc.)
 </ResponseField>
 
-<ResponseField name="size_bytes" type="integer">
+<ResponseField name="file_size" type="integer">
   File size in bytes
+</ResponseField>
+
+<ResponseField name="file_size_formatted" type="string">
+  Human-readable file size (for example `"2.0 MB"`)
+</ResponseField>
+
+<ResponseField name="file_url" type="string">
+  Download URL, `null` if you do not have access to the file
+</ResponseField>
+
+<ResponseField name="workspace" type="string">
+  UUID of the workspace the file lives in (with `workspace_name` and `workspace_kind`)
 </ResponseField>
 
 <ResponseField name="status" type="string">

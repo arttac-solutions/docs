@@ -1,0 +1,103 @@
+---
+title: 'Import Tree'
+openapi: 'POST /api/v1/collections/{collection_id}/import_tree/'
+---
+
+File already-uploaded files into this collection by relative path (for example `a/b/x.pdf`). Missing sub-folders are created, and folders of the same name are merged. A file whose name is already taken in its target folder is skipped and listed under `skipped`. The whole request is one sync, so it triggers one ingestion run.
+
+Upload the files first with [Upload File](/api-reference/files/upload).
+
+<ParamField path="collection_id" type="string" required>
+  The root collection ID
+</ParamField>
+
+## Request Body
+
+<ParamField body="entries" type="array" required>
+  Between 1 and 500 entries. Each entry has:
+
+  <Expandable title="entry fields">
+    <ParamField body="path" type="string" required>
+      The file's path below this collection, file name last (`"a/b/x.pdf"`). Up to 4096 characters. Must be relative and must not contain `..`, `.`, empty segments or `\`.
+    </ParamField>
+    <ParamField body="datasource_id" type="string" required>
+      UUID of one of your own active files
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="allows_share" type="boolean" default="false">
+  Only relevant when the collection sits inside a shared folder owned by someone else: whether you allow the content to be shared.
+</ParamField>
+
+<ParamField body="allows_move" type="boolean" default="false">
+  Same context: whether you allow the content to be moved.
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/import_tree/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "entries": [
+      {"path": "manuals/2025/guide.pdf", "datasource_id": "287fc350-737d-4977-9c05-78ba57f625e6"}
+    ]
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/import_tree/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={
+        "entries": [
+            {"path": "manuals/2025/guide.pdf", "datasource_id": "287fc350-737d-4977-9c05-78ba57f625e6"}
+        ]
+    }
+)
+result = response.json()
+```
+</CodeGroup>
+
+## Response
+
+Returns `200 OK`:
+
+```json
+{
+  "success": true,
+  "message": "Files imported",
+  "created_folders": 2,
+  "added_files": 1,
+  "skipped": [],
+  "collection": { "id": "8f191fa3-8534-4980-9624-a33dac8454f2", "...": "..." }
+}
+```
+
+<ResponseField name="created_folders" type="integer">
+  Number of sub-folders created
+</ResponseField>
+
+<ResponseField name="added_files" type="integer">
+  Number of files filed
+</ResponseField>
+
+<ResponseField name="skipped" type="array">
+  Files skipped because their name was already taken in the target folder
+</ResponseField>
+
+<ResponseField name="collection" type="object">
+  The root collection after the import, as returned by [Get Collection](/api-reference/collections/get)
+</ResponseField>
+
+## Errors
+
+| Status | Cause |
+|--------|-------|
+| `400` | Validation error, or `code: "invalid_payload"` with `invalid_datasource_ids` when an entry repeats a file or names a file that is not your own active file. Other refusals carry a `code` such as `duplicate_sibling_name`, `collection_tree_too_large` or `consent_required` |
+| `403` | You may not edit the collection (needed to create sub-folders when a path contains folders) |
+| `404` | Collection not found |
+| `503` | `vector_store_unavailable`: the change was not applied |

@@ -13,8 +13,8 @@ The request body must match the `AmasMessageFeedbackSerializer` schema.
   The UUID of the message.
 </ParamField>
 
-<ParamField body="rating" type="integer">
-  The rating given to the message (e.g., 1 for thumbs up, -1 for thumbs down).
+<ParamField body="vote" type="integer">
+  The vote for the message: `1` for thumbs up, `-1` for thumbs down. Can be `null`.
 </ParamField>
 
 <ParamField body="comment" type="string">
@@ -26,10 +26,10 @@ The request body must match the `AmasMessageFeedbackSerializer` schema.
 curl -X POST https://api.artaios.ai/api/v1/sessions/feedback/ \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"message": "msg_123", "rating": 1, "comment": "Great answer!"}'
+  -d '{"message": "0f6c4c6e-7a53-4f0e-9d4a-6f3a1c2b9e11", "vote": 1, "comment": "Great answer!"}'
 ```
 </CodeGroup>
 
 ## Response
 
-Returns the updated feedback object.
+Returns the saved feedback object: `{"vote": 1, "comment": "Great answer!", "message": "<message uuid>"}`. Only the user who owns the message may give feedback (otherwise `403`). Feedback for a message is created on first call and updated on later calls.

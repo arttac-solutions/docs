@@ -1,0 +1,77 @@
+---
+title: 'Create Folder Knowledge Base'
+openapi: 'POST /api/v1/knowledge-bases/folders/'
+---
+
+Create a folder knowledge base: a root folder (collection) and a knowledge base built on it, created together in one transaction. The knowledge base re-indexes automatically whenever files in the folder tree change. It starts empty; the first file put into the folder starts the first run. Both are created Private to you and the workspace administrators.
+
+## Request Body
+
+<ParamField body="name" type="string" required>
+  Name of the knowledge base and its root folder. Must be unique among your own knowledge bases (case-insensitive).
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description
+</ParamField>
+
+<ParamField body="processing_engine" type="string" default="milvus">
+  Processing engine. Currently `milvus`.
+</ParamField>
+
+<ParamField body="chunking_strategy" type="object">
+  Chunking configuration, as in [Create Knowledge Base](/api-reference/knowledge-bases/create#chunking-strategies).
+</ParamField>
+
+<ParamField body="embedding_config" type="object">
+  Embedding configuration (`provider`, `model`, `dimensions`), as in [Create Knowledge Base](/api-reference/knowledge-bases/create#embedding-configuration). See also [Embedding Configuration](/api-reference/knowledge-bases/embedding-config).
+</ParamField>
+
+<ParamField body="workspace" type="string">
+  Optional workspace UUID to create both in. Defaults to your personal workspace. You need permission to create knowledge bases and folders there.
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/knowledge-bases/folders/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Contracts", "description": "Customer contracts"}'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/knowledge-bases/folders/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={"name": "Contracts", "description": "Customer contracts"}
+)
+kb = response.json()
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/folders/', {
+  method: 'POST',
+  headers: {
+    'x-api-key': 'YOUR_API_KEY',
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ name: 'Contracts', description: 'Customer contracts' })
+});
+const kb = await response.json();
+```
+</CodeGroup>
+
+## Response
+
+`201` with the knowledge base object itself (not wrapped in `success`), as returned by [Get Knowledge Base](/api-reference/knowledge-bases/get).
+
+## Errors
+
+| Status | Body | Cause |
+|--------|------|-------|
+| `400` | `{"success": false, "message": "...", "errors": {...}}` | Validation failed |
+| `409` | `code: "duplicate_knowledge_base_name"` | You already have a knowledge base with this name; `workspace_name` is included when it lives in another workspace |
+
+List only these with `GET /api/v1/knowledge-bases/?folders=true` ([List](/api-reference/knowledge-bases/list)).

@@ -158,7 +158,7 @@ variables:
 
 agents:
   - name: analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         You are a support agent analyzer.
@@ -179,7 +179,7 @@ agents:
       extracted_issue_type: "analyzer.output.issue_type"
   
   - name: responder
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         You are a helpful support agent for our company.

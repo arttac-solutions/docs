@@ -19,7 +19,7 @@ entry_point: "agent_name"
 
 agents:
   - name: "agent_name"
-    agent_type: "llm_agent" | "react_agent" | "supervisor"
+    agent_type: "react_agent" | "supervisor"
     # ... agent configuration
 
 # Optional: System-level tool definitions (advanced usage)
@@ -114,7 +114,7 @@ Each agent in the `agents` list requires these fields. These parameters are defi
 ```yaml
 agents:
   - name: "agent_name"         # ← Agent configuration
-    agent_type: "llm_agent"    # ← parameters are defined
+    agent_type: "react_agent"
     description: "..."         # ← within each agent object
     system_prompt: "..."
     # ... additional agent config
@@ -129,9 +129,8 @@ agents:
 <ParamField path="agent_type" type="string" required>
   Type of agent to instantiate. See [Agent Types](/amas/agent_config/types_config/agent-types) for available options.
   
-  **Common types:**
-  - `llm_agent` - Basic LLM-powered conversational agent
-  - `react_agent` - ReAct pattern agent with tool calling
+  **Available types:**
+  - `react_agent` - LLM-powered agent; add `tools` for ReAct-style tool calling, or omit them for a plain conversational agent
   - `supervisor` - Supervisor agent for multi-agent coordination
 </ParamField>
 
@@ -302,7 +301,7 @@ Agents can be configured to produce structured data (JSON) matching a specific s
 ```yaml
 agents:
   - name: "classifier"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     structured_output:                # ← Structured output config
       enabled: true
       schema:
@@ -335,7 +334,7 @@ Returning a bare list instead of an object:
 ```yaml
 agents:
   - name: "topic_extractor"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     structured_output:
       schema:
         __root__:                     # ← must be the only key
@@ -358,7 +357,7 @@ Map agent outputs (either structured output fields or raw text) to system variab
 ```yaml
 agents:
   - name: "classifier"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     structured_output:
       enabled: true
       schema:
@@ -577,14 +576,14 @@ Supervisor architecture does not require explicit edges - the supervisor handles
 ### Basic Conversational Agent
 
 ```yaml
-name: "Basic LLM Agent"
+name: "Basic Conversational Agent"
 description: "Simple conversational assistant"
 save_messages: true
 persistent_state: true
 
 agents:
   - name: "assistant"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     description: "A helpful AI assistant"
     prompt_config:
       system_prompt: "You are a helpful AI assistant."
@@ -732,7 +731,7 @@ agents:
 
   # Synthesis Agent
   - name: "synthesis_agent"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     description: "Specialized in synthesizing information"
     
     streaming_config:

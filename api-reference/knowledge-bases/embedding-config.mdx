@@ -1,0 +1,68 @@
+---
+title: 'Embedding Configuration'
+openapi: 'GET /api/v1/knowledge-bases/embedding_config/'
+---
+
+Return the embedding model the platform is configured to use by default, and the supported provider/model pairs with their vector dimensions. Use it to fill the `embedding_config` of [Create Knowledge Base](/api-reference/knowledge-bases/create#embedding-configuration) with a supported combination.
+
+<CodeGroup>
+```bash cURL
+curl -X GET https://api.artaios.ai/api/v1/knowledge-bases/embedding_config/ \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.artaios.ai/api/v1/knowledge-bases/embedding_config/",
+    headers={"x-api-key": "YOUR_API_KEY"}
+)
+config = response.json()
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/embedding_config/', {
+  headers: { 'x-api-key': 'YOUR_API_KEY' }
+});
+const config = await response.json();
+```
+</CodeGroup>
+
+## Response
+
+<ResponseField name="success" type="boolean">
+  `true`
+</ResponseField>
+
+<ResponseField name="default" type="object">
+  The configured default: `provider`, `model` and `dimensions`.
+</ResponseField>
+
+<ResponseField name="supported" type="object">
+  Supported models grouped by provider. Each provider key maps to a list of `{ "name", "dimensions" }` objects.
+</ResponseField>
+
+```json
+{
+  "success": true,
+  "default": {
+    "provider": "mistral",
+    "model": "mistral-embed",
+    "dimensions": 1024
+  },
+  "supported": {
+    "mistral": [
+      { "name": "mistral-embed", "dimensions": 1024 }
+    ]
+  }
+}
+```
+
+The values shown are an example; the provider keys and models returned depend on the platform configuration.
+
+## Errors
+
+| Status | Body | Cause |
+|--------|------|-------|
+| `500` | `{"success": false, "message": "Failed to get embedding config: ..."}` | The configuration could not be read |

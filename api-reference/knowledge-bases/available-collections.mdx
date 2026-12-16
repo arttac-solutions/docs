@@ -1,13 +1,13 @@
 ---
 title: 'Available Collections'
-openapi: 'GET /api/v1/knowledge-bases/available-collections/'
+openapi: 'GET /api/v1/knowledge-bases/available_collections/'
 ---
 
-List collections available for the current user to create knowledge bases.
+List the collections you can see in your company, to pick sources when creating a knowledge base.
 
 <CodeGroup>
 ```bash cURL
-curl -X GET https://api.artaios.ai/api/v1/knowledge-bases/available-collections/ \
+curl -X GET https://api.artaios.ai/api/v1/knowledge-bases/available_collections/ \
   -H "x-api-key: YOUR_API_KEY"
 ```
 
@@ -15,14 +15,14 @@ curl -X GET https://api.artaios.ai/api/v1/knowledge-bases/available-collections/
 import requests
 
 response = requests.get(
-    "https://api.artaios.ai/api/v1/knowledge-bases/available-collections/",
+    "https://api.artaios.ai/api/v1/knowledge-bases/available_collections/",
     headers={"x-api-key": "YOUR_API_KEY"}
 )
 result = response.json()
 ```
 
 ```javascript JavaScript
-const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/available-collections/', {
+const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/available_collections/', {
   headers: {
     'x-api-key': 'YOUR_API_KEY'
   }
@@ -40,20 +40,24 @@ Returns a success wrapper with available collections:
   "success": true,
   "collections": [
     {
-      "id": "coll_123",
+      "id": "123e4567-e89b-12d3-a456-426614174000",
       "name": "Product Documentation",
       "description": "All product manuals and guides",
       "created_at": "2025-01-15T10:30:00Z",
-      "datasource_count": 15
+      "datasource_count": 15,
+      "datasource_ids": ["287fc350-737d-4977-9c05-78ba57f625e6"]
     },
     {
-      "id": "coll_456",
+      "id": "223e4567-e89b-12d3-a456-426614174000",
       "name": "FAQ Collection",
       "description": "Frequently asked questions",
       "created_at": "2025-01-15T11:00:00Z",
-      "datasource_count": 8
+      "datasource_count": 8,
+      "datasource_ids": ["6ba7b810-9dad-11d1-80b4-00c04fd430c8"]
     }
   ],
   "count": 2
 }
 ```
+
+All visible collections are returned, regardless of their `status`.

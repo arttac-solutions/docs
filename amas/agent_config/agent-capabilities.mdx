@@ -7,7 +7,7 @@ Agents in AMAS can be enhanced with various capabilities to handle complex tasks
 
 ## Tools
 
-Tools extend agent capabilities by providing access to external systems, APIs, and computational resources. Only **ReAct agents** (`react_agent`) support tool calling.
+Tools extend agent capabilities by providing access to external systems, APIs, and computational resources. `react_agent` is the only user-configurable agent type for tool calling (a `react_agent` with no `tools` simply runs as a plain conversational agent); `supervisor` agents also call tools internally for agent handoffs, but that is not configured via the `tools` field.
 
 <Note>
 We're actively working on integrating with the **Model Context Protocol (MCP)** to expand the available tools and enable seamless integration with external services.
@@ -72,10 +72,10 @@ We're actively working on integrating with the **Model Context Protocol (MCP)** 
     Search YouTube for videos and content.
   </Card>
   
-  <Card title="python_repl" icon="code">
-    **Python REPL**
+  <Card title="search_knowledge_bases" icon="database">
+    **Search Knowledge Bases**
     
-    Execute Python code in a safe environment.
+    Query the knowledge bases connected to an agent as a tool call.
   </Card>
   
   <Card title="memory" icon="brain">
@@ -462,7 +462,7 @@ When streaming is enabled, the system emits these event types:
 
 ## Knowledge Base Integration
 
-Agents can access knowledge bases to retrieve domain-specific information and documents. Both **LLM agents** and **ReAct agents** support knowledge base integration.
+Agents can access knowledge bases to retrieve domain-specific information and documents. `react_agent` supports knowledge base integration whether or not it has `tools` configured.
 
 <Tip>
 For comprehensive knowledge base configuration details, see the [Knowledge Base Setup](/amas/agent_config/knowledge-base-setup) guide.
@@ -487,7 +487,7 @@ Add knowledge bases directly to agent configuration:
 ```yaml
 agents:
   - name: "knowledge_agent"
-    agent_type: "llm_agent"  # or react_agent
+    agent_type: "react_agent"
     
     knowledge_bases:
       - name: "company_docs"
@@ -630,7 +630,7 @@ Supervisor agents coordinate multiple specialized agents:
 ```
 
 <Check>
-Supervisors can coordinate both LLM agents and ReAct agents, creating hybrid teams with diverse capabilities.
+Supervisors can coordinate `react_agent` workers with different `tools` configurations - some tool-enabled, some plain conversational - creating hybrid teams with diverse capabilities.
 </Check>
 
 ### Agent Handoffs
@@ -705,7 +705,7 @@ prompt_config:
 
 ```yaml
 - name: "creative_writer"
-  agent_type: "llm_agent"
+  agent_type: "react_agent"
   
   llm_config:
     model: "gpt-4o"

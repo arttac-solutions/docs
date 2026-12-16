@@ -41,16 +41,10 @@ All endpoints require authentication using your API key:
 
 ## Agent Configuration Structure
 
-Agents are configured using a `system_config` object that includes:
-
-- **Basic Settings**: Name, type, and architecture
-- **LLM Configuration**: Model, temperature, and other parameters
-- **System Prompt**: Instructions defining agent behavior
-- **Tools**: Available capabilities like search, code execution
-- **Knowledge Bases**: Connected data sources for retrieval
+Agents are configured using a `system_config` object, the same top-level shape documented in [YAML Configuration](/amas/yaml-configuration): `name`, `description`, `architecture`, `entry_point`, an `agents` list (each with `agent_type`, `prompt_config`, `llm_config`, `tools`, `knowledge_bases`, ...) and `edges`.
 
 <Note>
-The `agent_key` is automatically derived from the agent name and serves as a unique identifier.
+`agent_key` is a randomly generated UUID, not derived from the agent's name. It is assigned once and stays the same across versions of the agent.
 </Note>
 
 ## Common Response Fields
@@ -62,7 +56,7 @@ All agent endpoints return objects with these key fields:
 </ResponseField>
 
 <ResponseField name="agent_key" type="string">
-  Unique key derived from agent name
+  Randomly generated identifier (UUID), stable across versions of this agent
 </ResponseField>
 
 <ResponseField name="name" type="string">

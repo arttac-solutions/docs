@@ -33,6 +33,22 @@ const sessions = await response.json();
 
 ## Query parameters
 
+<ParamField query="agent_id" type="string">
+  Only sessions created from this agent (agent UUID). An invalid UUID returns `400`.
+</ParamField>
+
+<ParamField query="agent_key" type="string">
+  Only sessions created from the agent with this `agent_key` (alternative to `agent_id`).
+</ParamField>
+
+<ParamField query="has_messages" type="boolean" default="true">
+  When `true` (the default), sessions without messages are excluded. Pass `false` to include them.
+</ParamField>
+
+<ParamField query="config_hash" type="string">
+  Only sessions created from an inline configuration with this hash (see [Create Session](/api-reference/sessions/create)).
+</ParamField>
+
 <ParamField query="ext_tenant_id" type="string">
   Only sessions bound to this external tenant id (the billing unit sent by your embed). Account owner only; ignored for public agent-key callers.
 </ParamField>
@@ -57,7 +73,15 @@ Returns a plain array of session objects (this endpoint is not paginated). Sessi
     "message_count": 4,
     "is_scheduled": false,
     "schedule_id": null,
-    "is_webhook": false
+    "is_webhook": false,
+    "run_mode": "chat",
+    "parent_session_id": null,
+    "dispatched_by": null,
+    "agent_id": "550e8400-e29b-41d4-a716-446655440000",
+    "agent_name": "Support Agent",
+    "agent_visible": true,
+    "version": "v5",
+    "environment": null
   }
 ]
 ```

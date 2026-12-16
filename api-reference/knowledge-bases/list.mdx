@@ -3,17 +3,25 @@ title: 'List Knowledge Bases'
 openapi: 'GET /api/v1/knowledge-bases/'
 ---
 
-Retrieve all knowledge bases created by the authenticated user.
+Retrieve the knowledge bases the authenticated user can see: ones they created, plus ones shared with them or in team workspaces they can access.
 
 ## Query Parameters
 
-<ParamField query="status" type="string">
-  Filter by status: `pending`, `running`, `completed`, `failed`
+<ParamField query="folders" type="boolean">
+  Pass `true` to return only folder knowledge bases (built on a root folder with automatic re-indexing)
 </ParamField>
 
-<ParamField query="processing_engine" type="string">
-  Filter by processing engine: `milvus`
+<ParamField query="page" type="integer">
+  Page number
 </ParamField>
+
+<ParamField query="page_size" type="integer">
+  Items per page (default 20, maximum 100)
+</ParamField>
+
+<Note>
+There are no `status` or `processing_engine` filters; filter on those fields in the response.
+</Note>
 
 <CodeGroup>
 ```bash cURL
@@ -44,47 +52,42 @@ const knowledgeBases = await response.json();
 
 ## Response
 
+Returns a paginated object; the knowledge bases are in `results`. `count`, `next` and `previous` work as in [List Agents](/api-reference/agents/list#pagination).
+
 ```json
-[
-  {
-    "id": "kb_123",
-    "name": "Product Knowledge Base",
-    "description": "Product documentation and guides",
-    "processing_engine": "milvus",
-    "status": "completed",
-    "progress": 100,
-    "datasource_count": 2,
-    "datasources": [
-      {
-        "id": "ds_123",
-        "name": "manual.pdf",
-        "type": "file-upload",
-        "status": "active"
-      }
-    ],
-    "ingested_datasources": [
-      {
-        "id": "ds_123",
-        "name": "manual.pdf",
-        "type": "file-upload",
-        "status": "active"
-      }
-    ],
-    "failed_datasources": [],
-    "datasource_errors": {},
-    "datasource_snapshots": {
-      "ds_123": {
-        "id": "ds_123",
-        "name": "manual.pdf",
-        "type": "file-upload",
-        "ingestion_status": "ingested"
-      }
-    },
-    "success_rate": 100,
-    "processing_metadata": {},
-    "created_by_name": "John Doe",
-    "created_at": "2025-01-15T10:30:00Z",
-    "updated_at": "2025-01-15T10:35:00Z"
-  }
-]
+{
+  "count": 1,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": "5d2f7c1e-3a4b-4e8f-9c61-0b7a1d2e3f40",
+      "name": "Product Knowledge Base",
+      "description": "Product documentation and guides",
+      "processing_engine": "milvus",
+      "status": "completed",
+      "is_indexing": false,
+      "is_empty": false,
+      "progress": 100,
+      "datasource_count": 2,
+      "datasources": [],
+      "failed_datasources": [],
+      "success_rate": 100,
+      "needs_reindex": false,
+      "staleness": {},
+      "last_ingestion_config_fingerprint": "",
+      "processing_metadata": {},
+      "collection": null,
+      "auto_reindex": false,
+      "created_by_name": "John Doe",
+      "workspace": "b6b180fa-e7b6-4c9b-93a2-da112157139a",
+      "workspace_name": "My Projects",
+      "workspace_kind": "personal",
+      "created_at": "2025-01-15T10:30:00Z",
+      "updated_at": "2025-01-15T10:35:00Z"
+    }
+  ]
+}
 ```
+
+The list returns a lighter object than [Get Knowledge Base](/api-reference/knowledge-bases/get): `ingested_datasources`, `datasource_snapshots`, `datasource_errors`, `chunking_strategy` and `embedding_config` are only on the detail response. Items in `datasources` use the same shape as in [List Files](/api-reference/files/list).

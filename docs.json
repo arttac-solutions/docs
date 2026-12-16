@@ -115,7 +115,9 @@
               "api-reference/files/upload",
               "api-reference/files/get",
               "api-reference/files/delete",
-              "api-reference/files/bulk-operations"
+              "api-reference/files/bulk-operations",
+              "api-reference/files/upload-precheck",
+              "api-reference/files/delete-preview"
             ]
           },
           {
@@ -129,7 +131,12 @@
               "api-reference/collections/delete",
               "api-reference/collections/add-file",
               "api-reference/collections/remove-file",
-              "api-reference/collections/bulk-operations"
+              "api-reference/collections/bulk-operations",
+              "api-reference/collections/children",
+              "api-reference/collections/reparent",
+              "api-reference/collections/move-files",
+              "api-reference/collections/import-tree",
+              "api-reference/collections/deletion-impact"
             ]
           },
           {
@@ -142,13 +149,13 @@
               "api-reference/knowledge-bases/update",
               "api-reference/knowledge-bases/delete",
               "api-reference/knowledge-bases/check-status",
-              "api-reference/knowledge-bases/available-collections"
-            ]
-          },
-          {
-            "group": "Images",
-            "pages": [
-              "api-reference/images/upload"
+              "api-reference/knowledge-bases/available-collections",
+              "api-reference/knowledge-bases/reindex",
+              "api-reference/knowledge-bases/retry-failed",
+              "api-reference/knowledge-bases/embedding-config",
+              "api-reference/knowledge-bases/quick-create",
+              "api-reference/knowledge-bases/search",
+              "api-reference/knowledge-bases/create-folder"
             ]
           }
         ]
@@ -296,6 +303,10 @@
     {
       "source": "/documentation/studio/:slug*",
       "destination": "/amas/studio/:slug*"
+    },
+    {
+      "source": "/api-reference/images/upload",
+      "destination": "/api-reference/artifacts/upload"
     }
   ]
 }

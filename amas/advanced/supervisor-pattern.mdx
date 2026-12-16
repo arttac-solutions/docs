@@ -60,7 +60,7 @@ agents:
     # worker agent config...
   
   - name: "agent2"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     # worker agent config...
 
 entry_point: "supervisor"
@@ -222,7 +222,7 @@ agents:
 
   # Synthesis Agent
   - name: "synthesis_agent"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     description: "Specialized in synthesizing information"
     
     streaming_config:
@@ -248,7 +248,7 @@ entry_point: "research_supervisor"
 </Tip>
 
 <Tip>
-**Mix agent types**: Combine ReAct agents (for tool use) with LLM agents (for synthesis) under a supervisor for powerful multi-domain systems
+**Mix agent types**: Combine tool-enabled ReAct agents (for tool use) with tool-free ReAct agents (for synthesis) under a supervisor for powerful multi-domain systems
 </Tip>
 
 <Tip>

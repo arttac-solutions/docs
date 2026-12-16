@@ -37,7 +37,7 @@ All endpoints require authentication using your API key:
 ## Session Creation Methods
 
 ### From YAML Configuration
-Create sessions by providing a complete agent configuration in YAML or JSON format. This is useful for:
+Create sessions by providing a complete system configuration as a JSON body (same shape as a [YAML configuration](/amas/yaml-configuration)). This is useful for:
 - Testing new configurations
 - One-off conversations
 - Dynamic agent behavior
@@ -72,6 +72,10 @@ Sessions maintain their configuration throughout their lifecycle. To change agen
 <ResponseField name="success" type="boolean">
   Indicates whether the session was created successfully
 </ResponseField>
+
+## Errors
+
+Session endpoints return errors as `{"error": {"type": "...", "message": "...", "param": "..."}}` (`param` is present when a specific parameter caused it), for example `validation_error` (400), `agent_error` (404), `permission_denied` (403) or `internal_error` (500). A few responses, such as a missing session on Get Session, use the shorter form `{"error": "Session not found"}`.
 
 ## Next Steps
 

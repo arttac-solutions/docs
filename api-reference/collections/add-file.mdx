@@ -1,9 +1,9 @@
 ---
 title: 'Add File to Collection'
-openapi: 'POST /api/v1/collections/{collection_id}/files/'
+openapi: 'POST /api/v1/collections/{collection_id}/add_data_source/'
 ---
 
-Add files to a collection for processing.
+Add a single file to a collection. Call once per file.
 
 <ParamField path="collection_id" type="string" required>
   The collection ID
@@ -11,17 +11,25 @@ Add files to a collection for processing.
 
 ## Request Body
 
-<ParamField body="file_ids" type="array" required>
-  Array of file IDs to add to the collection
+<ParamField body="data_source_id" type="string" required>
+  UUID of the file to add. The file must be visible to you.
+</ParamField>
+
+<ParamField body="allows_share" type="boolean" default="false">
+  Only relevant when the collection sits inside a shared folder owned by someone else: whether you allow the content to be shared.
+</ParamField>
+
+<ParamField body="allows_move" type="boolean" default="false">
+  Same context: whether you allow the content to be moved.
 </ParamField>
 
 <CodeGroup>
 ```bash cURL
-curl -X POST https://api.artaios.ai/api/v1/collections/coll_123/files/ \
+curl -X POST https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/add_data_source/ \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "file_ids": ["file_123", "file_456", "file_789"]
+    "data_source_id": "287fc350-737d-4977-9c05-78ba57f625e6"
   }'
 ```
 
@@ -29,11 +37,11 @@ curl -X POST https://api.artaios.ai/api/v1/collections/coll_123/files/ \
 import requests
 
 data = {
-    "file_ids": ["file_123", "file_456", "file_789"]
+    "data_source_id": "287fc350-737d-4977-9c05-78ba57f625e6"
 }
 
 response = requests.post(
-    "https://api.artaios.ai/api/v1/collections/coll_123/files/",
+    "https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/add_data_source/",
     headers={"x-api-key": "YOUR_API_KEY"},
     json=data
 )
@@ -46,21 +54,15 @@ result = response.json()
 ```json
 {
   "success": true,
-  "added": 3,
-  "failed": 0,
-  "results": [
-    {
-      "file_id": "file_123",
-      "status": "added"
-    },
-    {
-      "file_id": "file_456", 
-      "status": "added"
-    },
-    {
-      "file_id": "file_789",
-      "status": "added"
-    }
-  ]
+  "message": "Data source 'manual.pdf' added to collection",
+  "collection": { "id": "8f191fa3-8534-4980-9624-a33dac8454f2", "data_source_count": 1, "...": "..." }
 }
 ```
+
+`collection` is the full collection object.
+
+| Status | Cause |
+|--------|-------|
+| `400` | Validation error, a file with the same name is already in the folder, or the file is already in the collection |
+| `403` | You may not edit the collection or use the file |
+| `404` | File not found (`{"error": "Data source not found"}`) |

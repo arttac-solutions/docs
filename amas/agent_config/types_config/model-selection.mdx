@@ -38,7 +38,7 @@ Specify a model in your agent's `llm_config` section:
 ```yaml
 agents:
   - name: analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: gpt-4o
       temperature: 0.7
@@ -153,7 +153,7 @@ Configure your agent with a vision-capable model:
 ```yaml
 agents:
   - name: document_analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: gpt-4o  # Supports text + image
       temperature: 0.3
@@ -334,7 +334,7 @@ Each model has specific token limits that affect how much context can be process
 # Example: Using a model with large context window
 agents:
   - name: long_document_analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: gemini-2.5-pro  # 1M token context window
       temperature: 0.5
@@ -429,7 +429,7 @@ architecture: workflow
 
 agents:
   - name: fast_classifier
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: mistral-small-latest  # Fast Mistral model
       temperature: 0.2
@@ -437,7 +437,7 @@ agents:
       system_prompt: Classify user intent quickly
   
   - name: deep_analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: gemini-2.5-pro  # Large context Gemini
       temperature: 0.5
@@ -445,7 +445,7 @@ agents:
       system_prompt: Perform deep analysis with full context
   
   - name: image_processor
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: gpt-4o  # Vision-capable model
       temperature: 0.3

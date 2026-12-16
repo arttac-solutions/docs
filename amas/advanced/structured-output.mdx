@@ -49,7 +49,7 @@ Add the `structured_output` field to your agent configuration:
 ```yaml
 agents:
   - name: "data_extractor"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: "Extract contact information from the provided text."
     
@@ -113,7 +113,7 @@ Normally a schema defines named fields and the agent returns a JSON object. Use 
 ```yaml
 agents:
   - name: "topic_extractor"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: "List the key topics discussed in the conversation."
 
@@ -177,7 +177,7 @@ Extract contact information from text:
 ```yaml
 agents:
   - name: "contact_extractor"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: "Extract contact information from the provided text."
     
@@ -227,7 +227,7 @@ Use the `{{ agent_name.output.field }}` syntax to inject structured output into 
 ```yaml
 agents:
   - name: "data_extractor"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     structured_output:
       enabled: true
       schema:
@@ -239,7 +239,7 @@ agents:
           description: "Annual revenue in millions"
   
   - name: "analyzer"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: |
         Analyze the company data:
@@ -275,7 +275,7 @@ architecture: "workflow"
 
 agents:
   - name: "extractor"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: "Extract key metrics from the report."
     
@@ -290,7 +290,7 @@ agents:
           description: "Year-over-year growth percentage"
   
   - name: "analyzer"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: |
         Analyze the company metrics:
@@ -391,10 +391,6 @@ Each field in the schema must have:
 ### Agent Type Support
 
 <Check>
-**llm_agent**: ✅ Fully supported - LLM agents can generate structured output for any schema
-</Check>
-
-<Check>
 **react_agent**: ✅ Fully supported - ReAct agents generate structured output after completing their tool-calling iterations
 </Check>
 
@@ -493,7 +489,7 @@ variables:
 
 agents:
   - name: "extractor"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     structured_output:
       enabled: true
       schema:
@@ -508,7 +504,7 @@ agents:
       priority: "extractor.output.urgency"
   
   - name: "responder"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: |
         Customer: {{ variables.customer_name }}
@@ -521,7 +517,7 @@ Variable assignments also support static values and non-structured output. The s
 ## Limitations
 
 <Note>
-- Structured output is currently supported for `llm_agent` and `react_agent` types
+- Structured output is currently supported for the `react_agent` type
 - Complex nested objects may require careful prompt engineering
 - Very large schemas (>20 fields) may impact performance
 - Every field is effectively optional — any field can return `null` regardless of its declared type

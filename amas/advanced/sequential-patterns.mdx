@@ -70,7 +70,7 @@ persistent_state: true
 
 agents:
   - name: "assistant"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     description: "A helpful AI assistant"
     system_prompt: "You are a helpful AI assistant."
     
@@ -108,7 +108,7 @@ persistent_state: true
 
 agents:
   - name: "analyzer"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     description: "Analyzes sentiment of user input"
     
     structured_output:
@@ -132,7 +132,7 @@ agents:
       show_output_to_user: true
 
   - name: "responder"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     description: "Generates response based on sentiment analysis"
     
     prompt_config:
@@ -169,7 +169,7 @@ The `responder` agent accesses the analyzer's structured output using template v
 
 ## Research → Analysis Pipeline
 
-Multi-agent workflow where a ReAct agent uses tools to gather data with structured output, then an LLM agent analyzes the findings:
+Multi-agent workflow where a ReAct agent uses tools to gather data with structured output, then a tool-free ReAct agent analyzes the findings:
 
 ```yaml
 name: "Research and Analysis Pipeline"
@@ -212,7 +212,7 @@ agents:
       show_reasoning: true
 
   - name: "analyst"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     description: "Analyzes research findings and generates insights"
     
     prompt_config:

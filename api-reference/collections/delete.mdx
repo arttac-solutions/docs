@@ -3,7 +3,7 @@ title: 'Delete Collection'
 openapi: 'DELETE /api/v1/collections/{collection_id}/'
 ---
 
-Remove a collection and all its data sources.
+Delete a collection together with every knowledge base built from it. Files themselves are not deleted.
 
 <ParamField path="collection_id" type="string" required>
   The collection ID
@@ -27,8 +27,28 @@ response = requests.delete(
 
 ## Response
 
-Returns `204 No Content` on success.
+<ParamField query="recursive" type="boolean">
+  Pass `true` to also delete sub-folders that only this collection holds, including their knowledge bases. Without it, those sub-folders stay as top-level collections.
+</ParamField>
+
+Returns `200 OK` on success:
+
+```json
+{
+  "success": true,
+  "message": "Collection 'Product Documentation' deleted successfully",
+  "deleted_knowledge_bases": ["Product KB"]
+}
+```
+
+The body also lists the effects of the delete (`subjects_losing_access`, `subjects_with_lower_level`, `knowledge_bases_losing_source`, `dependent_agents`).
+
+| Status | Cause |
+|--------|-------|
+| `403` | You do not own the collection, or a knowledge base that goes with it |
+| `409` | `ingestion_in_progress`: a knowledge base built on it is currently ingesting |
+| `503` | `vector_store_unavailable`: the vectors could not be removed; nothing was deleted |
 
 <Warning>
-This action permanently deletes the collection and removes it from any knowledge bases that reference it.
+This action permanently deletes the collection and the knowledge bases built on it. Use `GET /api/v1/collections/{collection_id}/deletion-impact/` first to preview what would be removed.
 </Warning>

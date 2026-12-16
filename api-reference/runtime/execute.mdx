@@ -18,11 +18,19 @@ Either use the [WebSocket API](/documentation/integration/websocket-api#human-in
 ## Request Body
 
 <ParamField body="content" type="string | array" required>
-  The message content. Can be a simple string or multimodal content blocks.
+  The message content. Can be a simple string or an array of multimodal content blocks (`text`, `image`, `file`). Files should be uploaded via `/api/v1/sessions/{session_id}/artifacts/` first and referenced by `artifact_id`; inline base64 is also supported but not recommended for large files.
 </ParamField>
 
 <ParamField body="correlation_id" type="string">
   Optional correlation ID for tracking related events
+</ParamField>
+
+<ParamField body="inputs" type="object">
+  Optional input parameters for this execution (for example `{"user_id": "123"}`), accessible in prompts via `{{ variables.key }}`. Must be an object.
+</ParamField>
+
+<ParamField body="timezone" type="string">
+  Optional IANA timezone name of the end user (for example `Europe/Berlin`), used to render the agent's current time in the caller's local zone. Falls back to `Europe/Berlin` if omitted or not a valid IANA name.
 </ParamField>
 
 ### Simple Text Message
@@ -80,8 +88,10 @@ const result = await response.json();
       "text": "What's in this image?"
     },
     {
-      "type": "image_url",
-      "image_url": {
+      "type": "image",
+      "source": {
+        "type": "url",
+        "media_type": "image/jpeg",
         "url": "https://example.com/image.jpg"
       }
     }
@@ -161,4 +171,11 @@ Streamed text and the final message are merged for you: `content` is already the
 
 ### Error response
 
-On failure (including a failed structured-output generation) the endpoint returns HTTP 500 with `error.type` `execution_error` and the message, not a partial `messages` array.
+Errors use the shape `{"error": {"type": "...", "message": "...", "details": {...}}}`:
+
+| Status | `error.type` | When |
+|--------|--------------|------|
+| 400 | `validation_error` | Invalid request body (`details` lists the field errors). |
+| 403 | `authentication_error` | Session access denied (for example an external-user token mismatch). |
+| 404 | `not_found` | The session does not exist or is not yours. |
+| 500 | `execution_error` | The run failed, including a failed structured-output generation. No partial `messages` array is returned. |

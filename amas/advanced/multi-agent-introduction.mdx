@@ -141,12 +141,12 @@ agents:
     tools: ["tavily_search"]
   
   - name: "analyst"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: "Analyze: {{ researcher.output }}"
   
   - name: "writer"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     prompt_config:
       system_prompt: "Write based on: {{ analyst.output }}"
 
@@ -200,7 +200,7 @@ architecture: "workflow"
 
 agents:
   - name: "writer"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     structured_output:
       enabled: true
       schema:
@@ -209,7 +209,7 @@ agents:
           description: "Written content"
   
   - name: "reviewer"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     structured_output:
       enabled: true
       schema:

@@ -1,0 +1,71 @@
+---
+title: 'Create or Link Sub-folder'
+openapi: 'POST /api/v1/collections/{collection_id}/children/'
+---
+
+Create a new sub-folder under a collection, or link one of your existing collections under it as a sub-folder. Send exactly one of `name` or `existing_child_id`. Names must be unique among siblings, and a link that would put a folder inside itself is refused. Knowledge bases built on the folders above are synced as part of the same transaction.
+
+<ParamField path="collection_id" type="string" required>
+  The parent collection ID
+</ParamField>
+
+## Request Body
+
+<ParamField body="name" type="string">
+  Name of the new sub-folder. Up to 255 characters, must not be empty and must not contain `/`.
+</ParamField>
+
+<ParamField body="existing_child_id" type="string">
+  UUID of an existing collection you can see, to link under the parent instead of creating a new one.
+</ParamField>
+
+<ParamField body="allows_share" type="boolean" default="false">
+  Only relevant when the parent sits inside a shared folder owned by someone else: whether you allow the content to be shared.
+</ParamField>
+
+<ParamField body="allows_move" type="boolean" default="false">
+  Same context: whether you allow the content to be moved.
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/children/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Manuals"}'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/children/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={"name": "Manuals"}
+)
+result = response.json()
+```
+</CodeGroup>
+
+## Response
+
+Returns `201 Created`:
+
+```json
+{
+  "success": true,
+  "message": "Folder created",
+  "collection": { "id": "2d5c7a52-6a38-4f5c-8a0b-0d3c5f1c9b11", "name": "Manuals", "...": "..." }
+}
+```
+
+`collection` is the full collection object of the new (or linked) sub-folder, as returned by [Get Collection](/api-reference/collections/get).
+
+## Errors
+
+| Status | Cause |
+|--------|-------|
+| `400` | Validation error (`errors` lists the fields, for example when both or neither of `name` and `existing_child_id` are sent), or a refusal with a `code`: `collection_cycle`, `duplicate_sibling_name`, `collection_tree_too_large`, `invalid_payload` (for example a folder that is shared in its own right, or lives in another workspace), `consent_required` |
+| `403` | You may not edit the parent, or may not link the folder named by `existing_child_id` |
+| `404` | Parent collection not found, or `existing_child_id` not found (`{"success": false, "message": "Folder not found"}`) |
+| `503` | `vector_store_unavailable`: the change was not applied |

@@ -22,10 +22,10 @@ Import an agent configuration from a YAML string to update the current agent.
 curl -X POST https://api.artaios.ai/api/v1/agent/{id}/import_yaml/ \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"yaml_content": "name: My Updated Agent\narchitecture: llm_agent"}'
+  -d '{"yaml_content": "name: My Updated Agent\narchitecture: workflow"}'
 ```
 </CodeGroup>
 
 ## Response
 
-Returns the updated agent configuration.
+Returns the agent's metadata (same shape as [Get Agent](/api-reference/agents/get)) with the new `version_number`. The import creates a new version. Returns `400` with `{"error": "No YAML content provided"}` if `yaml_content` is missing, or `{"error": "Failed to import YAML: ..."}` if the YAML cannot be parsed or applied.

@@ -71,8 +71,9 @@ YAML either way.
 <AccordionGroup>
   <Accordion title="Agent" icon="robot">
     A single configured unit with a model, a prompt, and optionally tools,
-    knowledge and memory. AMAS has two types: **LLM agents** (conversational)
-    and **ReAct agents** (tool-using, reasoning). See
+    knowledge and memory. AMAS has two selectable types: **ReAct agents**
+    (`react_agent`; conversational, or tool-using when `tools` are set) and
+    **supervisors** (`supervisor`; coordinate other agents). See
     [Agent Types](/amas/agent_config/types_config/agent-types).
   </Accordion>
   <Accordion title="Agentic system" icon="diagram-project">

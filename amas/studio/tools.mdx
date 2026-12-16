@@ -60,12 +60,12 @@ Once configured, add tools to your agent's YAML:
 agents:
   - name: "research_agent"
     agent_type: "react_agent"
-    tools: ["tavily_search", "wikipedia"]  # Add tool names here
+    tools: ["tavily_search", "wikipedia_search"]  # Add tool names here
     system_prompt: "You are a research assistant."
 ```
 
 <Info>
-Only `react_agent` type can use tools. Standard `llm_agent` cannot execute tools.
+Only the `react_agent` type can use tools. A `react_agent` without `tools` runs as a plain conversational agent.
 </Info>
 
 **→ [Agent Types Reference](/amas/agent_config/types_config/agent-types)** - Learn about ReAct agents and tool execution
@@ -191,12 +191,6 @@ Deleting a connection will break any agents using it. Make sure to update your a
 **Arxiv Search** (`arxiv_search`)  
 - Search academic papers on Arxiv
 - Research and scientific content
-
-**Python REPL** (`python_repl`)
-- Execute Python code in a sandboxed environment
-- Mathematical calculations
-- Access to: math, datetime, json, re, random modules
-- **No external libraries** (no pandas, numpy, etc.)
 
 **Calculator** (`calculator`)
 - Perform mathematical calculations
@@ -345,16 +339,15 @@ agents:
       use web search to find accurate information.
 ```
 
-### Mathematical Calculations with Python
+### Mathematical Calculations
 
 ```yaml
 agents:
   - name: "math_assistant"
     agent_type: "react_agent"
-    tools: ["python_repl", "calculator"]
+    tools: ["calculator"]
     system_prompt: |
-      You are a mathematical assistant. Use Python REPL for complex calculations 
-      and the calculator for simple arithmetic.
+      You are a mathematical assistant. Use the calculator for arithmetic.
 ```
 
 ### Multi-Tool Agent

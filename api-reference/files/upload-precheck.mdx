@@ -1,0 +1,66 @@
+---
+title: 'Upload Precheck'
+openapi: 'POST /api/v1/files/files-upload-precheck/'
+---
+
+Check which file names already exist before you upload. Each name is reduced to its base name (directory parts are dropped) and reported in the order sent. Nothing is created.
+
+Without `collection_id`, a name collides with any of your active or uploading files. With `collection_id`, a name collides only with a file of that name (compared case-insensitively) already in that collection, because names are unique per folder.
+
+## Request Body
+
+<ParamField body="files" type="array" required>
+  Between 1 and 500 entries. Each entry is an object with a `filename` string (up to 255 characters, not empty).
+</ParamField>
+
+<ParamField body="collection_id" type="string">
+  UUID of a collection you created, to check names against that folder only
+</ParamField>
+
+<ParamField body="workspace" type="string">
+  Optional workspace UUID the upload is planned for. It is validated like the `workspace` field of [Upload File](/api-reference/files/upload), so a workspace you cannot add files to is refused before any bytes are sent.
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/files/files-upload-precheck/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"files": [{"filename": "manual.pdf"}, {"filename": "notes.txt"}]}'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/files/files-upload-precheck/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={"files": [{"filename": "manual.pdf"}, {"filename": "notes.txt"}]}
+)
+results = response.json()["results"]
+```
+</CodeGroup>
+
+## Response
+
+Returns `200 OK`:
+
+```json
+{
+  "results": [
+    {"filename": "manual.pdf", "already_exists": true},
+    {"filename": "notes.txt", "already_exists": false}
+  ]
+}
+```
+
+<ResponseField name="results" type="array">
+  One row per requested file, in request order, with `filename` (the base name) and `already_exists` (boolean)
+</ResponseField>
+
+## Errors
+
+| Status | Cause |
+|--------|-------|
+| `400` | Validation error, for example an empty `files` list, more than 500 entries, an empty filename or a workspace you cannot add files to |
+| `404` | `collection_id` does not name a collection you created |

@@ -48,4 +48,12 @@ response = requests.patch(
 
 ## Response
 
-Returns the updated collection object with new `updated_at` timestamp.
+```json
+{
+  "success": true,
+  "message": "Collection updated successfully",
+  "collection": { "id": "...", "name": "Updated Product Documentation", "...": "..." }
+}
+```
+
+`collection` is the full collection object. Names must be unique among sibling collections; a duplicate or other validation failure returns `400` with `{"success": false, "message": "...", "errors": {...}}`. The `status` and `progress` fields are also accepted.

@@ -3,7 +3,7 @@ title: 'Delete File'
 openapi: 'DELETE /api/v1/files/{file_id}/'
 ---
 
-Remove a file from the system.
+Permanently delete a file, including its stored content and vectors. Only the file's uploader can delete it.
 
 <ParamField path="file_id" type="string" required>
   The file ID
@@ -36,7 +36,7 @@ const response = await fetch('https://api.artaios.ai/api/v1/files/file_123/', {
 
 ## Response
 
-Returns `204 No Content` on success.
+Returns `204 No Content` on success. Returns `503` with `"code": "vector_store_unavailable"` if the vector store cannot be reached; the file is then not deleted.
 
 <Warning>
 Deleting a file will remove it from all collections and knowledge bases that reference it.

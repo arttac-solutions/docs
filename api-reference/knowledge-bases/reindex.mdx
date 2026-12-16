@@ -1,0 +1,97 @@
+---
+title: 'Re-index Knowledge Base'
+openapi: 'POST /api/v1/knowledge-bases/{kb_id}/reindex/'
+---
+
+Start a background ingestion run for a knowledge base. This is how a newly created knowledge base is indexed for the first time, and how changed files or a changed chunking/embedding configuration are re-embedded. Only Milvus-backed knowledge bases can be re-indexed.
+
+The call returns as soon as the run is started. Poll [Check Status](/api-reference/knowledge-bases/check-status) to follow progress.
+
+## Path Parameters
+
+<ParamField path="kb_id" type="string" required>
+  The knowledge base ID
+</ParamField>
+
+## Request Body
+
+Both fields are optional. An empty body starts a run for everything that needs one.
+
+<ParamField body="force" type="boolean" default="false">
+  Skip the "nothing changed" guard and start a run even when no file or setting has changed.
+</ParamField>
+
+<ParamField body="datasource_ids" type="array">
+  Data source (file) UUIDs to narrow the run to. They must be linked to this knowledge base. Omitting the field or sending `[]` means a full run. Without `force`, the listed files must be changed, not yet indexed, or failed on the last run. Named files stay named, even with `force`.
+</ParamField>
+
+<Note>
+If the chunking or embedding configuration changed since the last successful run, every vector is stale. The run then re-embeds everything, whatever `datasource_ids` or `force` asked for. Without `force`, sending `datasource_ids` in that state is refused with `config_stale_use_full_or_force`.
+</Note>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/knowledge-bases/KB_ID/reindex/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"force": false}'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/knowledge-bases/KB_ID/reindex/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={"force": False}
+)
+result = response.json()
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.artaios.ai/api/v1/knowledge-bases/KB_ID/reindex/', {
+  method: 'POST',
+  headers: {
+    'x-api-key': 'YOUR_API_KEY',
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ force: false })
+});
+const result = await response.json();
+```
+</CodeGroup>
+
+## Response
+
+`200` with the knowledge base in its current state (see [Get Knowledge Base](/api-reference/knowledge-bases/get) for the full object):
+
+```json
+{
+  "success": true,
+  "message": "Re-index started for knowledge base 'Product Knowledge Base'.",
+  "knowledge_base": {
+    "id": "5d2f7c1e-3a4b-4e8f-9c61-0b7a1d2e3f40",
+    "name": "Product Knowledge Base",
+    "status": "running",
+    "progress": 0
+  }
+}
+```
+
+## Errors
+
+Error bodies have the form `{"success": false, "message": "...", "code": "..."}`. Match on `code`, not on `message`.
+
+| Status | `code` | Cause |
+|--------|--------|-------|
+| `400` | `unsupported_processing_engine` | The knowledge base is not Milvus-backed |
+| `400` | `invalid_payload` | `datasource_ids` is not a list |
+| `400` | `no_datasources_to_index` | The knowledge base has no active files |
+| `400` | `datasource_targets_out_of_scope` | Some `datasource_ids` are not linked to this knowledge base; they are listed in `invalid_datasource_ids` |
+| `400` | `no_reindex_required` | Nothing changed since the last run and `force` is not set |
+| `400` | `config_stale_use_full_or_force` | `datasource_ids` sent after a configuration change, without `force` |
+| `400` | `datasource_targets_not_stale_pending_or_failed` | Some `datasource_ids` are neither changed, pending nor failed, and `force` is not set |
+| `409` | `ingestion_in_progress` | A run is already live; only one run at a time is allowed, `force` does not override it |
+| `500` | `reindex_start_failed` | Unexpected failure while starting the run |
+
+To retry only the files that failed, see [Retry Failed](/api-reference/knowledge-bases/retry-failed).

@@ -1,0 +1,119 @@
+---
+title: 'Collection Deletion Impact'
+openapi: 'GET /api/v1/collections/{collection_id}/deletion-impact/'
+---
+
+Preview what [deleting a collection](/api-reference/collections/delete) would remove, and whether you may delete it. Nothing is deleted. If you may not delete the collection, the request is refused with `403`, as the delete itself would be.
+
+<ParamField path="collection_id" type="string" required>
+  The collection ID
+</ParamField>
+
+<ParamField query="recursive" type="boolean">
+  Pass `true` to preview a recursive delete, which also removes sub-folders that only this collection holds.
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/deletion-impact/?recursive=true" \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.artaios.ai/api/v1/collections/8f191fa3-8534-4980-9624-a33dac8454f2/deletion-impact/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    params={"recursive": "true"}
+)
+impact = response.json()
+```
+</CodeGroup>
+
+## Response
+
+Returns `200 OK`:
+
+```json
+{
+  "deletable": true,
+  "blocked_code": null,
+  "blocked_reason": null,
+  "item": null,
+  "owner_name": null,
+  "operation": null,
+  "file_count": 15,
+  "deleted_knowledge_bases": [
+    {
+      "id": "5a1c0f0e-3b7e-4a7e-9d1e-6a5a3f0a1c11",
+      "name": "Product KB",
+      "workspace_name": "My Projects",
+      "deletable": true,
+      "blocked_code": null,
+      "other_collections": []
+    }
+  ],
+  "subjects_losing_access": [],
+  "subjects_with_lower_level": [],
+  "knowledge_bases_losing_source": [],
+  "unseen": [],
+  "dependent_agents": [],
+  "unseen_dependent_agents_count": 0
+}
+```
+
+<ResponseField name="deletable" type="boolean">
+  Whether the delete may go ahead
+</ResponseField>
+
+<ResponseField name="blocked_code" type="string | null">
+  The delete's first refusal as a code, or `null`
+</ResponseField>
+
+<ResponseField name="blocked_reason" type="string | null">
+  The same refusal as an English sentence, or `null`
+</ResponseField>
+
+<ResponseField name="item" type="string | null">
+  When a colleague's sub-folder blocks the delete: its name. With `owner_name` and `operation` (`"delete"`). Otherwise `null`.
+</ResponseField>
+
+<ResponseField name="file_count" type="integer">
+  Number of files in the collection
+</ResponseField>
+
+<ResponseField name="deleted_knowledge_bases" type="array">
+  Knowledge bases that would be deleted, only those you can see. Each has `id`, `name`, `workspace_name`, `deletable`, `blocked_code` and `other_collections` (names of other collections the knowledge base also uses).
+</ResponseField>
+
+<ResponseField name="knowledge_bases_losing_source" type="array">
+  Colleagues' knowledge bases that stay but lose this folder as a source. Each has `id`, `knowledge_base_name` and `owner_name`.
+</ResponseField>
+
+<ResponseField name="subjects_losing_access" type="array">
+  People or workspaces that lose access to items. Same shape as in [Move Sub-folder](/api-reference/collections/reparent).
+</ResponseField>
+
+<ResponseField name="subjects_with_lower_level" type="array">
+  People or workspaces that keep access at a lower level. Same shape.
+</ResponseField>
+
+<ResponseField name="unseen" type="array">
+  Counts of affected rows you may not list. Each entry has `type`, `effect` (`deleted` or `loses_source` here), `row_count`, `owner_count` and, where it applies, `code`.
+</ResponseField>
+
+<ResponseField name="dependent_agents" type="array">
+  Agents you can see that reference an item that goes or loses a share row. Each has `agent_id`, `agent_name`, `owner_name` and `item` (`id`, `type`, `name`).
+</ResponseField>
+
+<ResponseField name="unseen_dependent_agents_count" type="integer">
+  Number of further dependent agents you cannot see
+</ResponseField>
+
+## Errors
+
+| Status | Cause |
+|--------|-------|
+| `403` | You may not delete this collection |
+| `404` | Collection not found |

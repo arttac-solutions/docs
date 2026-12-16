@@ -3,7 +3,7 @@ title: 'List Files'
 openapi: 'GET /api/v1/files/'
 ---
 
-Retrieve all files accessible to the authenticated user.
+Retrieve all files the authenticated user can see: files they uploaded, plus files in team workspaces where they have access.
 
 ## Query Parameters
 
@@ -25,6 +25,10 @@ Retrieve all files accessible to the authenticated user.
 
 <ParamField query="include_deleted" type="boolean">
   Include deleted files in results (default: false)
+</ParamField>
+
+<ParamField query="unassigned" type="boolean">
+  Pass `true` to return only files that are not in any collection or knowledge base
 </ParamField>
 
 <CodeGroup>
@@ -84,7 +88,6 @@ Returns a plain array of all your files (this endpoint is not paginated):
       "manual",
       "product"
     ],
-    "is_public": false,
     "processing_metadata": {},
     "file_url": "https://...",
     "uploaded_by_name": "Jane Doe",

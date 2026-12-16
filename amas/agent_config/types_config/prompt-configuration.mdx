@@ -220,7 +220,7 @@ agents:
 ```
 user: Search for Python tutorials
 assistant: I'll search for that information.
-tool: search_web(query="Python tutorials")
+tool: tavily_search(query="Python tutorials")
 tool_result: Found 10 results: [...]
 assistant: Here are the top Python tutorials I found...
 ```
@@ -248,7 +248,7 @@ Structured outputs are stored internally under the key `"agent_name.output"`. Th
 agents:
   # Agent 1: Analyze input and produce structured output
   - name: input_analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         Analyze the user input and extract:
@@ -274,7 +274,7 @@ agents:
   
   # Agent 2: Use analyzer's structured output
   - name: response_generator
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         ## Input Analysis
@@ -317,12 +317,12 @@ Access the last message from a specific agent (non-structured output).
 ```yaml
 agents:
   - name: researcher
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Research the topic and provide findings
   
   - name: writer
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         ## Research Findings
@@ -359,7 +359,7 @@ variables:
 
 agents:
   - name: support_agent
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         Customer: {{ variables.customer_name }}
@@ -409,7 +409,7 @@ This ensures that structured outputs from dependencies are available when constr
 ```yaml
 agents:
   - name: data_analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     structured_output:
       enabled: true
       schema:
@@ -429,7 +429,7 @@ agents:
         Analyze this data and extract insights.
   
   - name: report_generator
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         ## Base Instructions
@@ -463,7 +463,7 @@ The system prompt defines your agent's behavior, role, and capabilities.
 ```yaml
 agents:
   - name: customer_support
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         You are a helpful customer support agent.
@@ -476,7 +476,7 @@ agents:
 ```yaml
 agents:
   - name: data_analyst
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         # Role
@@ -515,7 +515,7 @@ Few-shot examples teach your agent desired behavior through concrete examples.
 ```yaml
 agents:
   - name: sentiment_analyzer
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Analyze sentiment of customer feedback
       few_shot_examples:
@@ -534,7 +534,7 @@ agents:
 ```yaml
 agents:
   - name: code_reviewer
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Review code for quality and best practices
       few_shot_examples:
@@ -650,7 +650,7 @@ prompt_config:
 # Include all conversation history
 agents:
   - name: therapist_bot
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: You are a supportive therapist
       include_history: true  # Need full session context
@@ -660,7 +660,7 @@ agents:
 # Include only recent messages
 agents:
   - name: quick_responder
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Provide quick answers
       include_history: 3  # Last 3 messages only
@@ -670,7 +670,7 @@ agents:
 # Stateless operation
 agents:
   - name: classifier
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Classify text into categories
       include_history: false  # Each input independent
@@ -807,13 +807,13 @@ agents:
       include_history: 3  # Only last 3 messages
       # But tool results and agent reasoning are ALWAYS included regardless
     tools:
-      - search_web
-      - read_url
+      - tavily_search
+      - tavily_extract
 
 # Execution:
 # 1. User: "Research AI trends"
 # 2. Agent thinks: "I'll search for AI trends"
-# 3. Tool call: search_web(query="AI trends")
+# 3. Tool call: tavily_search(query="AI trends")
 # 4. Tool result: [10 search results] ← ALWAYS visible
 # 5. Agent sees tool result and continues reasoning
 ```
@@ -828,7 +828,7 @@ agents:
 ```yaml
 agents:
   - name: intent_classifier
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Classify user intent
       include_history: false  # Stateless classification
@@ -839,7 +839,7 @@ agents:
           output: "intent: track_order"
   
   - name: conversation_handler
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Handle customer conversations
       include_history: 10  # Need conversation context
@@ -851,7 +851,7 @@ agents:
 ```yaml
 agents:
   - name: data_extractor
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Extract structured data from text
       include_history: false  # Each document independent
@@ -865,7 +865,7 @@ agents:
             }
   
   - name: data_validator
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: Validate extracted data
       include_history: true  # Need extraction context
@@ -877,7 +877,7 @@ agents:
 ```yaml
 agents:
   - name: conversation_summarizer
-    agent_type: llm_agent
+    agent_type: react_agent
     prompt_config:
       system_prompt: |
         Summarize the conversation into key points.
@@ -974,7 +974,7 @@ architecture: workflow
 
 agents:
   - name: intent_router
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: mistral-small-latest
       temperature: 0.2
@@ -994,7 +994,7 @@ agents:
           output: "general"
   
   - name: billing_specialist
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: gpt-4o
       temperature: 0.5
@@ -1024,7 +1024,7 @@ agents:
             Would you like me to review your subscription details?
   
   - name: technical_specialist
-    agent_type: llm_agent
+    agent_type: react_agent
     llm_config:
       model: gpt-4o
       temperature: 0.3

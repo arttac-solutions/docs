@@ -1,6 +1,6 @@
 ---
 title: 'Remove File from Collection'
-openapi: 'DELETE /api/v1/collections/{collection_id}/files/{file_id}/'
+openapi: 'POST /api/v1/collections/{collection_id}/remove_data_source/'
 ---
 
 Remove a specific file from a collection.
@@ -9,29 +9,44 @@ Remove a specific file from a collection.
   The collection ID
 </ParamField>
 
-<ParamField path="file_id" type="string" required>
-  The file ID to remove
+## Request Body
+
+<ParamField body="data_source_id" type="string" required>
+  UUID of the file to remove
 </ParamField>
 
 <CodeGroup>
 ```bash cURL
-curl -X DELETE https://api.artaios.ai/api/v1/collections/coll_123/files/file_456/ \
-  -H "x-api-key: YOUR_API_KEY"
+curl -X POST https://api.artaios.ai/api/v1/collections/coll_123/remove_data_source/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"data_source_id": "287fc350-737d-4977-9c05-78ba57f625e6"}'
 ```
 
 ```python Python
 import requests
 
-response = requests.delete(
-    "https://api.artaios.ai/api/v1/collections/coll_123/files/file_456/",
-    headers={"x-api-key": "YOUR_API_KEY"}
+response = requests.post(
+    "https://api.artaios.ai/api/v1/collections/coll_123/remove_data_source/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={"data_source_id": "287fc350-737d-4977-9c05-78ba57f625e6"}
 )
 ```
 </CodeGroup>
 
 ## Response
 
-Returns `204 No Content` on success.
+Returns `200 OK`:
+
+```json
+{
+  "success": true,
+  "message": "Data source 'manual.pdf' removed from collection",
+  "collection": { "id": "...", "data_source_count": 0, "...": "..." }
+}
+```
+
+`collection` is the full collection object. The body can also carry `subjects_losing_access` and `subjects_with_lower_level` when removing the file changes who can reach it. Returns `404` if the file is not in the collection.
 
 <Note>
 Removing a file from a collection does not delete the file itself, only the association.

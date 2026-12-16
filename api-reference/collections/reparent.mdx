@@ -1,0 +1,85 @@
+---
+title: 'Move Sub-folder'
+openapi: 'POST /api/v1/collections/{collection_id}/reparent/'
+---
+
+Move a sub-folder out of one parent and into another in a single transaction. With `to_parent_id` set to `null`, the folder is taken out to the top level: it then becomes a private folder of the person who created it, with a knowledge base of its own when it leaves a Knowledge-page folder.
+
+You need edit access on `from_parent_id` and on `to_parent_id`, not on the folder being moved. A move to another top-level folder needs the approval of each colleague whose content it takes.
+
+<ParamField path="collection_id" type="string" required>
+  The ID of the sub-folder to move
+</ParamField>
+
+## Request Body
+
+<ParamField body="from_parent_id" type="string" required>
+  UUID of the parent the folder is taken out of
+</ParamField>
+
+<ParamField body="to_parent_id" type="string | null" required>
+  UUID of the new parent, or `null` to take the folder out to the top level. The key must be present.
+</ParamField>
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.artaios.ai/api/v1/collections/2d5c7a52-6a38-4f5c-8a0b-0d3c5f1c9b11/reparent/ \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from_parent_id": "8f191fa3-8534-4980-9624-a33dac8454f2",
+    "to_parent_id": null
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.artaios.ai/api/v1/collections/2d5c7a52-6a38-4f5c-8a0b-0d3c5f1c9b11/reparent/",
+    headers={"x-api-key": "YOUR_API_KEY"},
+    json={
+        "from_parent_id": "8f191fa3-8534-4980-9624-a33dac8454f2",
+        "to_parent_id": None,
+    }
+)
+result = response.json()
+```
+</CodeGroup>
+
+## Response
+
+Returns `200 OK`:
+
+```json
+{
+  "success": true,
+  "message": "Folder moved",
+  "collection": { "id": "2d5c7a52-6a38-4f5c-8a0b-0d3c5f1c9b11", "...": "..." },
+  "subjects_losing_access": [],
+  "subjects_with_lower_level": []
+}
+```
+
+<ResponseField name="collection" type="object">
+  The moved folder, as returned by [Get Collection](/api-reference/collections/get)
+</ResponseField>
+
+<ResponseField name="subjects_losing_access" type="array">
+  People or workspaces that lose access to items because of the move. Each entry has `subject_type`, `subject_id`, `name` and `items`.
+</ResponseField>
+
+<ResponseField name="subjects_with_lower_level" type="array">
+  People or workspaces that keep access at a lower level. Same entry shape as above.
+</ResponseField>
+
+Each entry in `items` has `id`, `type`, `name`, `level`, `level_after` and `members_losing_access_count`.
+
+## Errors
+
+| Status | Cause |
+|--------|-------|
+| `400` | Validation error, or a refusal with a `code`: `collection_cycle` (the folder would end up inside itself), `duplicate_sibling_name`, `collection_tree_too_large`, `invalid_payload` |
+| `403` | No edit access on a parent, or content a colleague owns that they have not approved moving to another top-level folder (`code: "not_owner"`, with `operation` of `move_out`, `move_into` or `share_into` and the top-level `folder`) |
+| `404` | Collection, `from_parent_id` or `to_parent_id` not found (`{"success": false, "message": "Folder not found"}`) |
+| `503` | `vector_store_unavailable`: the change was not applied |

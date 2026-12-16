@@ -1,34 +1,30 @@
 ---
 title: 'Collection Bulk Operations'
-openapi: 'POST /api/v1/collections/{collection_id}/bulk/'
+openapi: 'POST /api/v1/collections/bulk_action/'
 ---
 
-Perform bulk operations on collection files.
-
-<ParamField path="collection_id" type="string" required>
-  The collection ID
-</ParamField>
+Perform an action on multiple collections at once. This operates on the collections themselves, not on files inside a collection.
 
 ## Request Body
 
-<ParamField body="operation" type="string" required>
-  The operation: `add_files`, `remove_files`
+<ParamField body="action" type="string" required>
+  The action: `delete`, `retry` (reset status to `pending`), `complete` (set status to `completed`)
 </ParamField>
 
-<ParamField body="file_ids" type="array" required>
-  Array of file IDs to operate on
+<ParamField body="collection_ids" type="array" required>
+  Array of collection UUIDs (at least one). Every ID must name a collection you can see, otherwise the request is rejected with `400`.
 </ParamField>
 
-### Bulk Add Files
+### Bulk Delete
 
 <CodeGroup>
 ```bash cURL
-curl -X POST https://api.artaios.ai/api/v1/collections/coll_123/bulk/ \
+curl -X POST https://api.artaios.ai/api/v1/collections/bulk_action/ \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "operation": "add_files",
-    "file_ids": ["file_123", "file_456", "file_789"]
+    "action": "delete",
+    "collection_ids": ["8f191fa3-8534-4980-9624-a33dac8454f2", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"]
   }'
 ```
 
@@ -36,47 +32,27 @@ curl -X POST https://api.artaios.ai/api/v1/collections/coll_123/bulk/ \
 import requests
 
 data = {
-    "operation": "add_files",
-    "file_ids": ["file_123", "file_456", "file_789"]
+    "action": "delete",
+    "collection_ids": ["8f191fa3-8534-4980-9624-a33dac8454f2", "6ba7b810-9dad-11d1-80b4-00c04fd430c8"]
 }
 
 response = requests.post(
-    "https://api.artaios.ai/api/v1/collections/coll_123/bulk/",
+    "https://api.artaios.ai/api/v1/collections/bulk_action/",
     headers={"x-api-key": "YOUR_API_KEY"},
     json=data
 )
 ```
 </CodeGroup>
 
-### Bulk Remove Files
-
-```json
-{
-  "operation": "remove_files",
-  "file_ids": ["file_456", "file_789"]
-}
-```
-
 ## Response
 
 ```json
 {
   "success": true,
-  "processed": 3,
-  "failed": 0,
-  "results": [
-    {
-      "file_id": "file_123",
-      "status": "success"
-    },
-    {
-      "file_id": "file_456",
-      "status": "success" 
-    },
-    {
-      "file_id": "file_789",
-      "status": "success"
-    }
-  ]
+  "updated_count": 2,
+  "errors": [],
+  "message": "Bulk action 'delete' completed on 2 collections"
 }
 ```
+
+Permission is checked per collection: ones you may not change, or whose delete is blocked, are reported in `errors` and the rest are still processed. A bulk `delete` also deletes the knowledge bases built on each collection.

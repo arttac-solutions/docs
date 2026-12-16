@@ -30,7 +30,7 @@ Milvus is a vector database that enables semantic search over your documents usi
 ```yaml
 agents:
   - name: "support_agent"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     
     knowledge_bases:
       - name: "company_docs"
@@ -109,12 +109,12 @@ The `config` object controls how documents are retrieved from Milvus:
   Number of results to skip (for pagination)
 </ParamField>
 
-<ParamField path="config.embedding_provider" type="string" default="mistral">
-  Embedding provider for vectorization: `"mistral"`, `"azure_openai"`, or `"telekom_otc"`
+<ParamField path="config.embedding_provider" type="string" optional>
+  Inferred automatically from `embedding_model`; you normally do not need to set it.
 </ParamField>
 
-<ParamField path="config.embedding_model" type="string" default="mistral-embed">
-  Embedding model name
+<ParamField path="config.embedding_model" type="string" optional>
+  Embedding model name. Defaults to the platform's configured embedding model; use the same model the knowledge base was ingested with.
 </ParamField>
 
 <ParamField path="config.query_model" type="string" optional>
@@ -140,7 +140,7 @@ The `config` object controls how documents are retrieved from Milvus:
 ```yaml
 agents:
   - name: "support_agent"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     
     knowledge_bases:
       - name: "support_kb"
@@ -188,7 +188,7 @@ agents:
 ```yaml
 agents:
   - name: "advanced_support_agent"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     
     knowledge_bases:
       - name: "product_kb"
@@ -213,7 +213,7 @@ agents:
 ```yaml
 agents:
   - name: "document_agent"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     
     knowledge_bases:
       - name: "sharepoint_docs"
@@ -236,7 +236,7 @@ agents:
 ```yaml
 agents:
   - name: "comprehensive_agent"
-    agent_type: "llm_agent"
+    agent_type: "react_agent"
     
     knowledge_bases:
       - name: "technical_docs"
